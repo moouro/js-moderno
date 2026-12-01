@@ -26,6 +26,14 @@ const navLinks = [
   { href: '/faq', label: 'FAQ' },
   { href: '/cheatsheet', label: 'Cheatsheet' },
 ];
+
+const mobileNavLinks = [
+  { href: '/', label: 'Trilha', isActive: currentPath === '/' || currentPath.startsWith('/licoes') },
+  ...navLinks.map((item) => ({
+    ...item,
+    isActive: currentPath.startsWith(item.href),
+  })),
+];
 ---
 
 <!doctype html>
@@ -156,6 +164,25 @@ const navLinks = [
           </a>
         </div>
       </div>
+
+      <nav
+        aria-label="Navegação rápida mobile"
+        class="md:hidden grid grid-cols-4 gap-1 border-t border-[var(--border)] px-3 py-1.5"
+      >
+        {mobileNavLinks.map((item) => (
+          <a
+            href={item.href}
+            aria-current={item.isActive ? 'page' : undefined}
+            class={`btn-press rounded-lg py-1.5 text-center text-xs font-medium whitespace-nowrap transition-colors ${
+              item.isActive
+                ? 'bg-[var(--surface-active)] text-[var(--text)] shadow-[inset_0_1px_0_var(--hairline-top)]'
+                : 'text-[var(--text-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text)]'
+            }`}
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
     </header>
 
     <div class="flex-1">
