@@ -19,6 +19,13 @@ const {
 } = Astro.props;
 
 const fullTitle = title.includes('JS Moderno') ? title : `${title} — JS Moderno`;
+const currentPath = Astro.url.pathname;
+
+const navLinks = [
+  { href: '/projetos', label: 'Projetos' },
+  { href: '/faq', label: 'FAQ' },
+  { href: '/cheatsheet', label: 'Cheatsheet' },
+];
 ---
 
 <!doctype html>
@@ -54,14 +61,14 @@ const fullTitle = title.includes('JS Moderno') ? title : `${title} — JS Modern
   </head>
   <body class="min-h-dvh flex flex-col">
     <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md">
-      <div class="mx-auto flex h-14 max-w-[82rem] items-center justify-between gap-3 px-4 sm:px-6">
-        <div class="flex items-center gap-2.5 min-w-0">
+      <div class="mx-auto flex h-14 max-w-[82rem] items-center justify-between gap-2 sm:gap-3 px-4 sm:px-6">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
           {showSidebarToggle && (
             <button
               type="button"
               id="mobile-nav-trigger"
               aria-label="Abrir trilha de módulos"
-              class="btn-press inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] lg:hidden cursor-pointer"
+              class="btn-press inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] lg:hidden cursor-pointer"
             >
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                 <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -69,21 +76,59 @@ const fullTitle = title.includes('JS Moderno') ? title : `${title} — JS Modern
             </button>
           )}
 
-          <a href="/" class="flex items-center gap-2.5 font-semibold tracking-tight text-[var(--text)]">
+          <a href="/" class="flex items-center gap-2 font-semibold tracking-tight text-[var(--text)] shrink-0">
             <span class="inline-flex h-6 w-6 items-center justify-center rounded-[5px] bg-[var(--js-yellow)] text-[11px] font-extrabold text-[var(--js-yellow-ink)] tracking-tighter">
               JS
             </span>
-            <span class="text-sm tracking-[-0.015em]">JS Moderno</span>
+            <span class="hidden sm:inline text-sm tracking-[-0.015em]">JS Moderno</span>
           </a>
+
+          <nav
+            aria-label="Guias da trilha"
+            class="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--surface)] p-0.5 font-mono text-[11px] shrink-0"
+          >
+            <a
+              href="https://html.mouro.dev"
+              class="rounded-full px-2 py-0.5 text-[var(--text-subtle)] hover:text-[var(--text)] transition-colors"
+            >
+              HTML
+            </a>
+            <a
+              href="https://css.mouro.dev"
+              class="rounded-full px-2 py-0.5 text-[var(--text-subtle)] hover:text-[var(--text)] transition-colors"
+            >
+              CSS
+            </a>
+            <a
+              href="https://js.mouro.dev"
+              aria-current="page"
+              class="inline-flex items-center gap-1 rounded-full bg-[var(--surface-active)] px-2 py-0.5 font-semibold text-[var(--accent-text)] shadow-[inset_0_1px_0_var(--hairline-top)]"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-[var(--js-yellow)]" aria-hidden="true"></span>
+              <span>JS</span>
+            </a>
+          </nav>
         </div>
 
-        <div class="flex items-center gap-2">
-          <a
-            href="/cheatsheet"
-            class="btn-press rounded-full px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text)]"
-          >
-            Cheatsheet
-          </a>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <nav aria-label="Páginas principais" class="hidden md:flex items-center gap-0.5">
+            {navLinks.map((item) => {
+              const active = currentPath.startsWith(item.href);
+              return (
+                <a
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  class={`btn-press rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                    active
+                      ? 'bg-[var(--surface-active)] text-[var(--text)]'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </nav>
 
           <ThemeToggle client:load />
 
@@ -91,14 +136,14 @@ const fullTitle = title.includes('JS Moderno') ? title : `${title} — JS Modern
             type="button"
             id="search-trigger"
             aria-label="Buscar módulos e conceitos"
-            class="btn-press inline-flex h-8 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] cursor-pointer"
+            class="btn-press inline-flex h-8 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 sm:px-3 text-xs text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] cursor-pointer"
           >
             <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <circle cx="11" cy="11" r="8" />
               <path stroke-linecap="round" d="m21 21-4.3-4.3" />
             </svg>
             <span class="hidden sm:inline">Buscar</span>
-            <kbd class="hidden sm:inline-block font-mono text-[10px] text-[var(--text-subtle)]">
+            <kbd class="hidden lg:inline-block font-mono text-[10px] text-[var(--text-subtle)]">
               Ctrl K
             </kbd>
           </button>
@@ -118,11 +163,16 @@ const fullTitle = title.includes('JS Moderno') ? title : `${title} — JS Modern
     </div>
 
     <footer class="border-t border-[var(--border)] py-6 mt-16">
-      <div class="mx-auto flex max-w-[82rem] flex-col sm:flex-row items-start sm:items-center justify-between gap-2 px-4 sm:px-6 text-xs text-[var(--text-subtle)]">
+      <div class="mx-auto flex max-w-[82rem] flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-4 sm:px-6 text-xs text-[var(--text-subtle)]">
         <span>JS Moderno · ES2023–ES2026 & Web Platform Baseline</span>
-        <div class="flex items-center gap-4">
+        <div class="flex flex-wrap items-center gap-4">
           <a href="/" class="hover:text-[var(--text)] transition-colors">Trilha</a>
+          <a href="/projetos" class="hover:text-[var(--text)] transition-colors">Projetos</a>
+          <a href="/faq" class="hover:text-[var(--text)] transition-colors">FAQ</a>
           <a href="/cheatsheet" class="hover:text-[var(--text)] transition-colors">Cheatsheet</a>
+          <span class="text-[var(--border-strong)]" aria-hidden="true">·</span>
+          <a href="https://html.mouro.dev" class="hover:text-[var(--text)] transition-colors">HTML</a>
+          <a href="https://css.mouro.dev" class="hover:text-[var(--text)] transition-colors">CSS</a>
         </div>
       </div>
     </footer>

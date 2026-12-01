@@ -65,3 +65,7 @@ await new Promise((r) => setTimeout(r, 80));`}
 io.observe(card);`}
   explanation="IntersectionObserver roda fora do caminho crítico de rolagem e não força recálculo síncrono de layout (forced reflow) a cada evento scroll."
 />
+
+## Quando o próprio CSS resolve antes do JS
+
+Antes de instanciar um `ResizeObserver` apenas para mudar colunas ou espaçamento de um componente, verifique se `@container` (Container Queries) ou animações guiadas por rolagem no [CSS Moderno](https://css.mouro.dev) não atendem ao caso sem JavaScript. Reserve o observer em JS para lógica de estado, medição de gráficos em `<canvas>` ou virtualização de listas.

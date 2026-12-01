@@ -1,0 +1,292 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BaselineBadge from '../components/BaselineBadge.astro';
+
+const projects = [
+  {
+    number: '01',
+    title: 'Gerenciador de estado com Closures, localStorage e backup JSON',
+    phases: 'Fases 2, 3 e 7',
+    scope:
+      'Implemente uma store em módulo ES puro para gerenciar metas ou hábitos sem variáveis globais mutáveis. O estado interno fica protegido em uma closure, emite notificações para inscritos e persiste automaticamente em localStorage com exportação e restauração em arquivo JSON.',
+    apis: ['Closures', 'structuredClone()', 'Set', 'localStorage', 'Blob / File'],
+    criteria: [
+      'A store expõe apenas getSnapshot(), subscribe() e ações explícitas, sem expor referências mutáveis diretas.',
+      'Alterações de leitura/escrita no localStorage tratam JSON inválido e modo privado dentro de try/catch.',
+      'A exportação gera download em .json via Blob e a importação valida o schema antes de sobrescrever o estado.',
+    ],
+    lessons: [
+      { label: 'Closures', href: '/licoes/closures-e-ordem-superior' },
+      { label: 'structuredClone', href: '/licoes/objetos-e-structured-clone' },
+      { label: 'Armazenamento', href: '/licoes/armazenamento-no-navegador' },
+    ],
+  },
+  {
+    number: '02',
+    title: 'Tabela filtrável com Object.groupBy() e URLSearchParams',
+    phases: 'Fases 3 e 7',
+    scope:
+      'Construa um catálogo de despesas ou módulos de estudo que lê e grava filtros ativos (categoria, busca e ordenação) na barra de endereço. A renderização agrupa registros por status usando Object.groupBy() e ordena sem mutar o array original.',
+    apis: ['Object.groupBy()', 'toSorted()', 'URL', 'URLSearchParams', 'replaceChildren()'],
+    criteria: [
+      'Recarregar a página ou compartilhar a URL restaura exatamente os filtros e a ordenação ativos.',
+      'O array base nunca é mutado durante ordenações ou filtros consecutivos.',
+      'Leitura de grupos usa Object.hasOwn() ou fallback ?? [] sem chamar métodos de Object.prototype.',
+    ],
+    lessons: [
+      { label: 'Arrays imutáveis', href: '/licoes/arrays-modernos-e-imutabilidade' },
+      { label: 'URLSearchParams', href: '/licoes/url-text-encoder-e-arquivos' },
+      { label: 'DOM seguro', href: '/licoes/dom-e-manipulacao-segura' },
+    ],
+  },
+  {
+    number: '03',
+    title: 'Buscador assíncrono com fetch e AbortSignal.timeout()',
+    phases: 'Fase 5',
+    scope:
+      'Crie um campo de busca conectado a uma API JSON pública (ou mock local) que cancela automaticamente requisições anteriores enquanto o usuário digita e impõe um prazo máximo de 4 segundos por tentativa.',
+    apis: ['fetch()', 'response.ok', 'AbortController', 'AbortSignal.timeout()', 'AbortSignal.any()'],
+    criteria: [
+      'Digitar rápido aborta a requisição pendente anterior antes de iniciar a nova, evitando race conditions.',
+      'Respostas HTTP 404 ou 500 são tratadas explicitamente checando response.ok e lançando Error com { cause }.',
+      'Erros de cancelamento (AbortError) são ignorados silenciosamente, enquanto TimeoutError exibe aviso claro.',
+    ],
+    lessons: [
+      { label: 'Promises', href: '/licoes/promises-em-profundidade' },
+      { label: 'async / await', href: '/licoes/async-await-e-concorrencia' },
+      { label: 'Fetch e AbortSignal', href: '/licoes/fetch-api-e-abortsignal' },
+    ],
+  },
+  {
+    number: '04',
+    title: 'Validador de formulário com FormData e delegação via AbortController',
+    phases: 'Fase 6',
+    scope:
+      'Monte um formulário de inscrição com múltiplos campos, lista dinâmica de itens adicionados e remoção por botão. Toda a coleta de dados usa FormData e os cliques da lista passam por um único listener delegado.',
+    apis: ['FormData', 'Constraint Validation', 'closest()', 'AbortController', 'CustomEvent'],
+    criteria: [
+      'Nenhum seletor por ID individual é usado para montar o payload no evento submit.',
+      'Um único listener no container pai trata ações de editar e remover via event.target.closest().',
+      'O formulário exibe erros acessíveis no DOM e limpa seus listeners chamando controller.abort() ao desmontar.',
+    ],
+    lessons: [
+      { label: 'Eventos e delegação', href: '/licoes/eventos-e-delegacao' },
+      { label: 'Formulários', href: '/licoes/formularios-e-validacao' },
+      { label: 'Erros', href: '/licoes/tratamento-de-erros' },
+    ],
+  },
+  {
+    number: '05',
+    title: 'Galeria com IntersectionObserver e Clipboard API',
+    phases: 'Fases 6 e 7',
+    scope:
+      'Desenvolva uma grade de cartões ou snippets visuais que carrega itens pesados apenas ao entrarem na viewport, adapta metadados ao tamanho do card via ResizeObserver e oferece cópia rápida de link ou código.',
+    apis: ['IntersectionObserver', 'ResizeObserver', 'navigator.clipboard.writeText()', 'dataset'],
+    criteria: [
+      'Nenhuma imagem ou bloco adiado carrega antes de se aproximar da área visível, e o observer desconecta após carregar.',
+      'Não há listeners em window.scroll para medir posições com getBoundingClientRect().',
+      'O botão de cópia usa Clipboard API assíncrona com feedback visual temporário e tratamento para permissão negada.',
+    ],
+    lessons: [
+      { label: 'Observadores', href: '/licoes/ciclo-de-vida-e-observadores' },
+      { label: 'Clipboard e APIs', href: '/licoes/clipboard-crypto-workers-e-navigation' },
+    ],
+  },
+  {
+    number: '06',
+    title: 'Processador em lote com Web Workers, Web Crypto e Intl',
+    phases: 'Fase 7',
+    scope:
+      'Implemente uma ferramenta que recebe centenas de linhas de texto ou arquivos locais, calcula hashes SHA-256 em paralelo fora da thread principal e exibe duração e carimbos de data formatados por localidade.',
+    apis: ['Web Workers', 'TextEncoder', 'crypto.subtle.digest()', 'Intl.DateTimeFormat', 'Temporal'],
+    criteria: [
+      'O processamento pesado roda integralmente em um Worker sem travar digitação, cliques ou rolagem na página.',
+      'Strings são convertidas para bytes com TextEncoder antes de chamar crypto.subtle.digest("SHA-256", bytes).',
+      'Datas e números do relatório usam Intl.DateTimeFormat e Intl.NumberFormat em pt-BR (com fallback seguro se Temporal não estiver disponível).',
+    ],
+    lessons: [
+      { label: 'TextEncoder e arquivos', href: '/licoes/url-text-encoder-e-arquivos' },
+      { label: 'Web Workers e Crypto', href: '/licoes/clipboard-crypto-workers-e-navigation' },
+      { label: 'Datas e Temporal', href: '/licoes/datas-intl-e-temporal' },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Projetos Práticos — JS Moderno"
+  description="Seis projetos progressivos em JavaScript moderno e a Etapa 3 de 3 do Gerenciador de Leituras integrado a HTML e CSS."
+>
+  <main class="mx-auto max-w-5xl px-4 sm:px-6 py-12 sm:py-16 space-y-12">
+    <header class="stagger-enter stagger-1 space-y-4 border-b border-[var(--border)] pb-8">
+      <div class="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-[11px] text-[var(--text-muted)]">
+        <span class="h-1.5 w-1.5 rounded-full bg-[var(--js-yellow)]" aria-hidden="true"></span>
+        <span>/projetos · Prática em JavaScript Moderno</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-[2.35rem] font-semibold tracking-[-0.035em] text-[var(--text)] leading-[1.15]">
+        Projetos práticos no navegador
+      </h1>
+
+      <p class="max-w-2xl text-[15px] sm:text-base text-[var(--text-muted)] leading-relaxed">
+        Seis desafios progressivos sem frameworks para consolidar estado, assincronicidade, DOM e Web APIs nativas, além da etapa final do projeto contínuo da trilha.
+      </p>
+    </header>
+
+    <section
+      class="stagger-enter stagger-2 rounded-2xl border border-[var(--accent-border)] bg-[var(--surface)] p-6 sm:p-7 space-y-6"
+      style="box-shadow: var(--shadow-showcase);"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center rounded-full bg-[var(--js-yellow)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--js-yellow-ink)]">
+            Etapa 3 de 3 · Interatividade e Estado
+          </span>
+          <span class="font-mono text-xs text-[var(--accent-text)]">Projeto Contínuo</span>
+        </div>
+        <BaselineBadge status="newly" year={2024} label="ES2023–ES2025 + Baseline" />
+      </div>
+
+      <div class="space-y-2.5">
+        <h2 class="text-xl sm:text-2xl font-semibold tracking-[-0.025em] text-[var(--text)]">
+          Gerenciador de Leituras — Camada JavaScript
+        </h2>
+        <p class="max-w-3xl text-sm sm:text-[15px] text-[var(--text-muted)] leading-relaxed">
+          Conclui a aplicação iniciada com HTML semântico em{' '}
+          <a href="https://html.mouro.dev/projetos" class="text-[var(--text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-text)]">
+            html.mouro.dev/projetos
+          </a>{' '}
+          (Etapa 1) e estilizada com CSS moderno em{' '}
+          <a href="https://css.mouro.dev/projetos" class="text-[var(--text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-text)]">
+            css.mouro.dev/projetos
+          </a>{' '}
+          (Etapa 2). Agora o JavaScript assume o estado real, a busca de metadados e a persistência no navegador.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-[var(--border)] pt-5 text-xs">
+        <div class="space-y-1.5">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-subtle)]">Etapa 1 (Concluída no guia HTML)</div>
+          <p class="text-[var(--text-muted)] leading-relaxed">
+            Marcação acessível com formulários nativos, listas semânticas, landmarks e atributos de validação.
+          </p>
+          <a href="https://html.mouro.dev/projetos" class="inline-block font-mono text-[11px] text-[var(--text)] hover:text-[var(--accent-text)]">
+            Revisar Etapa 1 →
+          </a>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-subtle)]">Etapa 2 (Concluída no guia CSS)</div>
+          <p class="text-[var(--text-muted)] leading-relaxed">
+            Layout responsivo, temas claro/escuro com tokens CSS, estados de foco e microtransições.
+          </p>
+          <a href="https://css.mouro.dev/projetos" class="inline-block font-mono text-[11px] text-[var(--text)] hover:text-[var(--accent-text)]">
+            Revisar Etapa 2 →
+          </a>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--accent-text)]">Etapa 3 (Este guia JS)</div>
+          <p class="text-[var(--text-muted)] leading-relaxed">
+            Estado imutável, persistência local com backup JSON, filtros na URL e manipulação segura do DOM.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 border-t border-[var(--border)] pt-5">
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
+            Requisitos funcionais da Etapa 3
+          </h3>
+          <ul class="space-y-1.5 text-xs sm:text-[13px] text-[var(--text-muted)] list-disc pl-4">
+            <li>Adicionar, alternar status (para ler / lido) e remover itens via delegação de eventos com <code class="font-mono text-[12px] text-[var(--text)]">closest()</code> e <code class="font-mono text-[12px] text-[var(--text)]">AbortController</code>.</li>
+            <li>Agrupar a lista por categoria ou status com <code class="font-mono text-[12px] text-[var(--text)]">Object.groupBy()</code> e sincronizar filtros com <code class="font-mono text-[12px] text-[var(--text)]">URLSearchParams</code>.</li>
+            <li>Persistir o acervo em <code class="font-mono text-[12px] text-[var(--text)]">localStorage</code> usando <code class="font-mono text-[12px] text-[var(--text)]">structuredClone()</code> e oferecer exportar/importar em JSON.</li>
+            <li>Renderizar cartões sem <code class="font-mono text-[12px] text-[var(--text)]">innerHTML</code>, usando <code class="font-mono text-[12px] text-[var(--text)]">&lt;template&gt;</code>, <code class="font-mono text-[12px] text-[var(--text)]">textContent</code> e <code class="font-mono text-[12px] text-[var(--text)]">replaceChildren()</code>.</li>
+          </ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
+            Critérios de conclusão
+          </h3>
+          <ul class="space-y-1.5 text-xs sm:text-[13px] text-[var(--text-muted)] list-disc pl-4">
+            <li>Nenhum dado digitado pelo usuário é interpretado como HTML (XSS bloqueado por padrão).</li>
+            <li>A aplicação sobrevive a recarregamento de página mantendo leituras e filtro ativo na URL.</li>
+            <li>Importar um JSON malformado mostra erro claro sem apagar os dados já salvos.</li>
+            <li>Se incluir busca externa de capa/título via <code class="font-mono text-[12px] text-[var(--text)]">fetch()</code>, a chamada usa <code class="font-mono text-[12px] text-[var(--text)]">AbortSignal.timeout()</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="stagger-enter stagger-3 space-y-6">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--border)] pb-3">
+        <h2 class="text-base font-semibold tracking-[-0.015em] text-[var(--text)]">
+          6 projetos progressivos por fase
+        </h2>
+        <span class="font-mono text-xs text-[var(--text-subtle)]">Vanilla JS · ES Modules</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {projects.map((project) => (
+          <article
+            class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 flex flex-col justify-between gap-5"
+            style="box-shadow: var(--shadow-showcase);"
+          >
+            <div class="space-y-4">
+              <header class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs font-semibold text-[var(--accent-text)]">
+                  Projeto {project.number}
+                </span>
+                <span class="rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                  {project.phases}
+                </span>
+              </header>
+
+              <div class="space-y-2">
+                <h3 class="text-base font-semibold tracking-[-0.015em] text-[var(--text)] leading-snug">
+                  {project.title}
+                </h3>
+                <p class="text-xs sm:text-[13px] text-[var(--text-muted)] leading-relaxed">
+                  {project.scope}
+                </p>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5">
+                {project.apis.map((api) => (
+                  <code class="rounded-md border border-[var(--border)] bg-[var(--code-bg)] px-2 py-0.5 font-mono text-[11px] text-[var(--text)]">
+                    {api}
+                  </code>
+                ))}
+              </div>
+
+              <div class="space-y-1.5 border-t border-[var(--border)] pt-3.5">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
+                  Critérios de conclusão
+                </div>
+                <ul class="space-y-1 text-xs text-[var(--text-muted)] list-disc pl-4">
+                  {project.criteria.map((criterion) => (
+                    <li>{criterion}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <footer class="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3.5">
+              <span class="text-[11px] text-[var(--text-subtle)]">Base teórica:</span>
+              {project.lessons.map((lesson) => (
+                <a
+                  href={lesson.href}
+                  class="font-mono text-[11px] text-[var(--accent-text)] hover:underline underline-offset-4"
+                >
+                  {lesson.label}
+                </a>
+              ))}
+            </footer>
+          </article>
+        ))}
+      </div>
+    </section>
+  </main>
+</BaseLayout>

@@ -87,7 +87,7 @@ export default function HomeProgressBar({ lessons }: Props) {
 
       <div class="pt-2 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <span class="text-[11px] text-[var(--text-subtle)]">
-          Salvo localmente em localStorage. Exporte em JSON se trocar de máquina.
+          Salvo no localStorage deste navegador.
         </span>
         <ProgressBackup validSlugs={lessons.map((l) => l.slug)} />
       </div>

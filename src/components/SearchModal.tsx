@@ -189,7 +189,7 @@ export default function SearchModal() {
                           {item.title}
                         </span>
                         <span class="font-mono text-[11px] text-[var(--accent-text)] shrink-0">
-                          {item.phase > 0 ? `Fase ${item.phase}` : 'Cheatsheet'}
+                          {item.phase > 0 ? `Fase ${item.phase}` : item.phaseTitle}
                         </span>
                       </div>
                       <span class="text-xs text-[var(--text-muted)] line-clamp-1">{item.description}</span>

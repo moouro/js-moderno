@@ -70,3 +70,7 @@ nomes.forEach((nome) => {
 lista.replaceChildren(...nos);`}
   explanation="replaceChildren() evita re-parsear HTML a cada iteração do loop e textContent neutraliza qualquer tag maliciosa no texto."
 />
+
+## Semântica HTML e classes CSS no DOM
+
+Manipular o DOM começa por respeitar os elementos nativos da página: troque `<div>` clicáveis por `<button>` ou `<dialog>` semânticos (veja [HTML Moderno](https://html.mouro.dev)) e alterne aparência via `elemento.classList.toggle('ativo')` ou atributos `data-*`, deixando as regras visuais no [CSS Moderno](https://css.mouro.dev) em vez de escrever `elemento.style` linha a linha.

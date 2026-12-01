@@ -67,3 +67,7 @@ No JavaScript antigo, esquecer a declaração de uma variável criava uma propri
 <!-- Escopo isolado, defer automático e strict mode -->`}
   explanation="Com type='module', a ordem de execução é garantida após o HTML e você pode importar apenas o que precisa com import/export."
 />
+
+## Separação entre estrutura, estilo e comportamento
+
+No navegador, cada camada tem um papel específico: a estrutura semântica vive no documento ([HTML Moderno](https://html.mouro.dev)), a apresentação visual fica nas folhas de estilo ([CSS Moderno](https://css.mouro.dev)) e o JavaScript coordena estado, eventos e dados. Carregar scripts com `type="module"` preserva essa separação sem bloquear a renderização inicial da página.

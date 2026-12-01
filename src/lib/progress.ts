@@ -7,6 +7,7 @@ export interface StudyProgress {
 
 export const PROGRESS_STORAGE_KEY = 'js-moderno-progress-v1';
 export const PROGRESS_EVENT = 'js-progress-change';
+export const MAX_IMPORT_BYTES = 100 * 1024;
 
 function createEmptyProgress(): StudyProgress {
   return {
@@ -87,14 +88,35 @@ export function toggleCompleted(slug: string): StudyProgress {
 }
 
 export function parseImportedProgress(rawJson: string, validSlugs: Set<string>): StudyProgress {
+  if (rawJson.length > MAX_IMPORT_BYTES) {
+    throw new Error('Arquivo muito grande para um backup de progresso (máx. 100 KB).');
+  }
+
   const parsed = JSON.parse(rawJson) as Partial<StudyProgress>;
-  if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.completed)) {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !Array.isArray(parsed.completed)) {
     throw new Error('Arquivo JSON inválido: propriedade "completed" ausente.');
   }
 
-  const completed = parsed.completed.filter(
-    (item): item is string => typeof item === 'string' && validSlugs.has(item),
+  if (parsed.version !== undefined && parsed.version !== 1) {
+    throw new Error('Versão de backup não suportada.');
+  }
+
+  if (parsed.completed.length > 500) {
+    throw new Error('Arquivo JSON inválido: lista de módulos excede o limite esperado.');
+  }
+
+  const completed = Array.from(
+    new Set(
+      parsed.completed.filter(
+        (item): item is string => typeof item === 'string' && validSlugs.has(item),
+      ),
+    ),
   );
+
+  if (parsed.completed.length > 0 && completed.length === 0) {
+    throw new Error('Nenhum módulo válido encontrado no arquivo JSON. Seu progresso atual foi mantido.');
+  }
+
   const lastVisited =
     typeof parsed.lastVisited === 'string' && validSlugs.has(parsed.lastVisited)
       ? parsed.lastVisited

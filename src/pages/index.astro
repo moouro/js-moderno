@@ -27,14 +27,28 @@ const phases = groupLessonsByPhase(lessons);
     <HomeProgressBar client:load lessons={lessons} />
 
     <section class="stagger-enter stagger-3 space-y-6">
-      <div class="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-3">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-3">
         <h2 class="text-sm font-medium text-[var(--text)]">Trilha de estudo</h2>
-        <a
-          href="/cheatsheet"
-          class="font-mono text-xs text-[var(--text-muted)] hover:text-[var(--accent-text)] transition-colors"
-        >
-          /cheatsheet →
-        </a>
+        <div class="flex items-center gap-4 font-mono text-xs">
+          <a
+            href="/projetos"
+            class="text-[var(--text-muted)] hover:text-[var(--accent-text)] transition-colors"
+          >
+            /projetos
+          </a>
+          <a
+            href="/faq"
+            class="text-[var(--text-muted)] hover:text-[var(--accent-text)] transition-colors"
+          >
+            /faq
+          </a>
+          <a
+            href="/cheatsheet"
+            class="text-[var(--text-muted)] hover:text-[var(--accent-text)] transition-colors"
+          >
+            /cheatsheet →
+          </a>
+        </div>
       </div>
 
       <div class="divide-y divide-[var(--border)]">

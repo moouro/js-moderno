@@ -1,0 +1,285 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CodeCompare from '../components/CodeCompare.astro';
+
+const failurePatterns = [
+  {
+    code: '01',
+    title: 'Bugs silenciosos de estado',
+    problem:
+      'Agentes geram código que funciona no primeiro clique e corrompe dados na segunda interação: arrays ordenados com .sort() no lugar, objetos aninhados copiados com spread raso e flags globais mutadas por dois fluxos ao mesmo tempo.',
+    anchor: 'Imutabilidade com toSorted(), structuredClone() e estado encapsulado em closures evitam efeitos colaterais invisíveis.',
+    href: '/licoes/arrays-modernos-e-imutabilidade',
+    linkLabel: 'Ver módulo de imutabilidade →',
+  },
+  {
+    code: '02',
+    title: 'Vazamento de listeners e timers',
+    problem:
+      'É comum receber trechos que anexam addEventListener dentro de funções chamadas várias vezes ou abrem setInterval sem limpeza. Em páginas longas, cada navegação ou re-render acumula handlers duplicados e retém nós inteiros do DOM na memória.',
+    anchor: 'Passar { signal: controller.signal } para addEventListener e usar delegação no elemento pai mantém o ciclo de vida previsível.',
+    href: '/licoes/eventos-e-delegacao',
+    linkLabel: 'Ver módulo de eventos e AbortController →',
+  },
+  {
+    code: '03',
+    title: 'Falhas de assincronicidade e rede',
+    problem:
+      'Código gerado sem revisão trata fetch() como se rejeitasse em HTTP 404/500, omite AbortSignal.timeout() deixando requisições penduradas, encadeia await em série onde cabia Promise.all() e sofre com race conditions quando o usuário digita rápido em uma busca.',
+    anchor: 'Entender Event Loop, microtasks, response.ok e cancelamento com AbortController elimina estados obsoletos na tela.',
+    href: '/licoes/fetch-api-e-abortsignal',
+    linkLabel: 'Ver módulo de Fetch e cancelamento →',
+  },
+];
+
+const auditSkills = [
+  {
+    area: 'Escopo e Closures',
+    why: 'Permite enxergar por que um callback lê um valor antigo, onde uma variável vaza entre execuções e como isolar estado privado sem depender de objetos globais.',
+    href: '/licoes/closures-e-ordem-superior',
+  },
+  {
+    area: 'DOM e Segurança',
+    why: 'Faz você barrar na leitura qualquer uso perigoso de innerHTML com dados externos, substituir loops lentos por replaceChildren() e manter formulários acessíveis.',
+    href: '/licoes/dom-e-manipulacao-segura',
+  },
+  {
+    area: 'Event Loop e Promises',
+    why: 'Explica por que um clique trava a tela, em que ordem microtasks e macrotasks rodam e como abortar requisições antigas antes que sobrescrevam respostas novas.',
+    href: '/licoes/event-loop-na-pratica',
+  },
+  {
+    area: 'Chrome DevTools',
+    why: 'Com breakpoints na aba Sources, inspeção de rede (Network), heap snapshots e Console, você encontra a causa raiz em minutos em vez de pedir cinco correções às cegas para o chat.',
+    href: '/licoes/tratamento-de-erros',
+  },
+];
+
+const studyWorkflow = [
+  {
+    step: '01',
+    title: 'Escreva a estrutura ou leia cada linha antes de aceitar',
+    detail:
+      'Nunca cole um bloco gerado sem responder mentalmente o que cada parâmetro recebe, onde o estado muda e qual condição encerra o fluxo. Se não souber explicar uma linha, pare e isole aquele trecho no executor.',
+  },
+  {
+    step: '02',
+    title: 'Teste os casos de borda no JsRunner e no DevTools',
+    detail:
+      'IA costuma gerar o caminho feliz. Teste lista vazia, resposta HTTP 500, entrada com caracteres especiais, clique duplo rápido e erro lançado no meio de uma Promise.',
+  },
+  {
+    step: '03',
+    title: 'Peça revisão técnica, não código pronto',
+    detail:
+      'Use o agente para apontar vazamentos de memória, mutações acidentais, race conditions ou APIs depreciadas no código que você escreveu. Trate o modelo como revisor de pull request.',
+  },
+  {
+    step: '04',
+    title: 'Confira o suporte no Web Platform Baseline',
+    detail:
+      'Modelos treinados em código antigo sugerem var, XMLHttpRequest, JSON.parse(JSON.stringify()) e execCommand(). Troque por equivalentes modernos e confirme o status Baseline antes de publicar.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Se a IA já escreve funções completas, vale gastar tempo com fundamentos?',
+    a: 'Sim. Gerar código rápido não elimina a responsabilidade sobre o que vai para produção. Quem não domina escopo, referências, DOM e assincronicidade não consegue distinguir uma solução limpa de uma armadilha que só falha com dados reais ou carga.',
+  },
+  {
+    q: 'Qual é o sinal mais claro de que estou usando IA como muleta?',
+    a: 'Quando um erro aparece no console e sua única reação é colar a mensagem de volta no chat sem ler o stack trace nem abrir o arquivo indicado. Esse ciclo gera remendos empilhados que quebram outra parte da interface.',
+  },
+  {
+    q: 'Por que estudar JavaScript puro antes de partir para frameworks?',
+    a: 'React, Vue, Svelte e Astro compilam sobre os mesmos fundamentos: closures, imutabilidade, módulos ES, Promises e DOM. Bugs de stale closure, re-renderização excessiva e vazamento de efeitos vêm exatamente dessas bases.',
+  },
+  {
+    q: 'Preciso decorar todos os métodos da linguagem?',
+    a: 'Não. Você precisa entender os modelos mentais (referência vs. valor, mutação vs. cópia, síncrono vs. assíncrono, bubbling de eventos) e saber consultar a referência quando precisar da assinatura exata.',
+  },
+];
+
+const legacySnippet = `input.addEventListener("input", async (e) => {
+  const res = await fetch(\`/api/busca?q=\${e.target.value}\`);
+  const dados = await res.json(); // Não valida res.ok nem aborta anterior
+  lista.innerHTML = dados.map((i) => \`<li>\${i.nome}</li>\`).join("");
+});`;
+
+const modernSnippet = `let controller;
+input.addEventListener("input", async (e) => {
+  controller?.abort();
+  controller = new AbortController();
+  const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(4000)]);
+
+  const url = new URL("/api/busca", location.origin);
+  url.searchParams.set("q", e.target.value);
+
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error(\`HTTP \${res.status}\`);
+  renderizarLista(await res.json()); // Usa textContent + replaceChildren()
+});`;
+---
+
+<BaseLayout
+  title="FAQ — Por que aprender JavaScript na era da IA?"
+  description="Por que dominar fundamentos de JavaScript, estado, DOM, Event Loop e DevTools continua decisivo para auditar e corrigir código gerado por IA."
+>
+  <main class="mx-auto max-w-4xl px-4 sm:px-6 py-12 sm:py-16 space-y-14">
+    <header class="stagger-enter stagger-1 space-y-4 border-b border-[var(--border)] pb-8">
+      <div class="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-[11px] text-[var(--text-muted)]">
+        <span class="h-1.5 w-1.5 rounded-full bg-[var(--js-yellow)]" aria-hidden="true"></span>
+        <span>/faq · Fundamentos na era da IA</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-[2.35rem] font-semibold tracking-[-0.035em] text-[var(--text)] leading-[1.15]">
+        Por que aprender JavaScript na era da IA?
+      </h1>
+
+      <p class="max-w-2xl text-[15px] sm:text-base text-[var(--text-muted)] leading-relaxed">
+        Agentes de código aceleram a escrita, mas não assumem a depuração em produção. Quando você delega toda a lógica sem dominar a linguagem, os problemas não aparecem na sintaxe: aparecem em estado corrompido, memória vazando e requisições fora de ordem.
+      </p>
+    </header>
+
+    <section class="stagger-enter stagger-2 space-y-5">
+      <div class="space-y-1">
+        <h2 class="text-lg font-semibold tracking-[-0.02em] text-[var(--text)]">
+          O que quebra quando você delega toda a lógica
+        </h2>
+        <p class="text-sm text-[var(--text-muted)]">
+          Três classes de defeito que passam despercebidas no primeiro teste e derrubam aplicações reais.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4">
+        {failurePatterns.map((item) => (
+          <article
+            class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3"
+            style="box-shadow: var(--shadow-showcase);"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-baseline gap-2.5">
+                <span class="font-mono text-xs font-semibold text-[var(--accent-text)]">{item.code}</span>
+                <h3 class="text-base font-semibold text-[var(--text)]">{item.title}</h3>
+              </div>
+              <a
+                href={item.href}
+                class="font-mono text-xs text-[var(--accent-text)] hover:underline underline-offset-4"
+              >
+                {item.linkLabel}
+              </a>
+            </div>
+            <p class="text-sm text-[var(--text-muted)] leading-relaxed">{item.problem}</p>
+            <p class="border-t border-[var(--border)] pt-2.5 text-xs text-[var(--text-subtle)]">
+              {item.anchor}
+            </p>
+          </article>
+        ))}
+      </div>
+
+      <CodeCompare
+        title="Exemplo real: busca sugerida sem revisão vs. busca segura"
+        legacyLabel="Gerado sem controle de concorrência"
+        modernLabel="Auditado e seguro"
+        legacyCode={legacySnippet}
+        modernCode={modernSnippet}
+        explanation="O trecho da esquerda parece funcionar em rede local rápida, mas abre brecha de XSS via innerHTML, engole erros HTTP 500 e sobrescreve resultados novos quando respostas antigas chegam por último."
+      />
+    </section>
+
+    <section class="stagger-enter stagger-3 space-y-5">
+      <div class="space-y-1">
+        <h2 class="text-lg font-semibold tracking-[-0.02em] text-[var(--text)]">
+          Como os fundamentos multiplicam o trabalho com agentes
+        </h2>
+        <p class="text-sm text-[var(--text-muted)]">
+          Saber o que está acontecendo sob o capô muda seu papel de operador de prompt para revisor técnico.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {auditSkills.map((skill) => (
+          <article class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <h3 class="text-sm font-semibold text-[var(--text)]">{skill.area}</h3>
+              <p class="text-xs sm:text-[13px] text-[var(--text-muted)] leading-relaxed">{skill.why}</p>
+            </div>
+            <a
+              href={skill.href}
+              class="font-mono text-[11px] text-[var(--accent-text)] hover:underline underline-offset-4"
+            >
+              Estudar módulo →
+            </a>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="stagger-enter stagger-4 space-y-5">
+      <div class="space-y-1">
+        <h2 class="text-lg font-semibold tracking-[-0.02em] text-[var(--text)]">
+          Guia prático: IA como revisora, não como muleta
+        </h2>
+        <p class="text-sm text-[var(--text-muted)]">
+          Quatro hábitos para manter domínio técnico usando ferramentas de IA no dia a dia.
+        </p>
+      </div>
+
+      <ol class="divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+        {studyWorkflow.map((item) => (
+          <li class="p-5 flex gap-4">
+            <span class="font-mono text-xs font-semibold text-[var(--accent-text)] pt-0.5 shrink-0">
+              {item.step}
+            </span>
+            <div class="space-y-1">
+              <h3 class="text-sm font-semibold text-[var(--text)]">{item.title}</h3>
+              <p class="text-xs sm:text-[13px] text-[var(--text-muted)] leading-relaxed">{item.detail}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-lg font-semibold tracking-[-0.02em] text-[var(--text)]">
+        Perguntas diretas
+      </h2>
+
+      <div class="divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+        {faqs.map((faq) => (
+          <details class="group p-5">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium text-[var(--text)]">
+              <span>{faq.q}</span>
+              <span class="font-mono text-xs text-[var(--text-subtle)] group-open:rotate-45 transition-transform duration-150">+</span>
+            </summary>
+            <p class="mt-3 text-sm text-[var(--text-muted)] leading-relaxed">{faq.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="space-y-1">
+        <h2 class="text-sm font-semibold text-[var(--text)]">Pronto para construir sem adivinhação?</h2>
+        <p class="text-xs text-[var(--text-muted)]">
+          Comece pelos fundamentos ou parta direto para os 6 projetos práticos da trilha.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <a
+          href="/licoes/como-js-roda-no-navegador"
+          class="btn-press inline-flex h-9 items-center rounded-full bg-[var(--js-yellow)] px-4 text-xs font-semibold text-[var(--js-yellow-ink)] hover:bg-[var(--js-yellow-hover)]"
+        >
+          Módulo 1
+        </a>
+        <a
+          href="/projetos"
+          class="btn-press inline-flex h-9 items-center rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-4 text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
+        >
+          Ver projetos
+        </a>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

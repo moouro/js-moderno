@@ -13,6 +13,7 @@
   --surface: #111111;
   --surface-elevated: #171717;
   --surface-active: #1d1d1d;
+  --surface-hover: rgba(255, 255, 255, 0.045);
   --surface-subtle: #0e0e0e;
   --text: #ededed;
   --text-muted: #a1a1a1;
@@ -57,6 +58,7 @@
   --surface: #ffffff;
   --surface-elevated: #f3f3f3;
   --surface-active: #ebebeb;
+  --surface-hover: rgba(0, 0, 0, 0.04);
   --surface-subtle: #f6f6f6;
   --text: #111111;
   --text-muted: #555555;
@@ -141,6 +143,12 @@
   transform: scale(0.97);
 }
 
+.sidebar-item {
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .hover-lift {
     transition:
@@ -151,6 +159,23 @@
   .hover-lift:hover {
     transform: translateY(-1px);
   }
+
+  .sidebar-item:hover {
+    background-color: var(--surface-hover);
+    color: var(--text);
+  }
+}
+
+/* Native modal dialog scroll containment & backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(2px);
 }
 
 /* Smooth accordion expand/collapse via grid-template-rows */

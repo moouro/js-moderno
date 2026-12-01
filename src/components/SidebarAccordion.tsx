@@ -78,15 +78,15 @@ export default function SidebarAccordion({ phases, currentSlug, currentPhase }: 
               aria-expanded={isOpen}
               aria-controls={panelId}
               onClick={() => togglePhase(group.phase)}
-              class="btn-press flex w-full items-start justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] leading-snug text-[var(--text-subtle)] hover:text-[var(--text)] cursor-pointer"
+              class="sidebar-item btn-press flex h-8 w-full items-center justify-between gap-2 rounded-lg px-2 text-left text-[12px] text-[var(--text-muted)] cursor-pointer"
             >
-              <span class="font-medium text-[var(--text-muted)]">
+              <span class="min-w-0 flex-1 truncate font-medium">
                 <span class="mr-1.5 font-mono text-[11px] text-[var(--text-subtle)]">
                   0{group.phase}
                 </span>
                 <span>{group.title}</span>
               </span>
-              <span class="mt-0.5 flex items-center gap-1.5 shrink-0 font-mono text-[11px] text-[var(--text-subtle)]">
+              <span class="flex items-center gap-1.5 shrink-0 font-mono text-[11px] text-[var(--text-subtle)]">
                 <span class="tabular-nums">
                   {doneCount}/{totalCount}
                 </span>
@@ -115,19 +115,19 @@ export default function SidebarAccordion({ phases, currentSlug, currentPhase }: 
                           href={`/licoes/${lesson.slug}`}
                           aria-current={isActive ? 'page' : undefined}
                           onClick={() => setMobileOpen(false)}
-                          class={`group flex items-start gap-2 rounded-lg px-2.5 py-1.5 text-[13px] leading-snug transition-colors duration-150 ${
+                          class={`group flex h-8 items-center gap-2 rounded-lg px-2.5 text-[13px] ${
                             isActive
-                              ? 'bg-[var(--surface-active)] text-[var(--text)] font-medium shadow-[inset_0_1px_0_var(--hairline-top)]'
-                              : 'text-[var(--text-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text)]'
+                              ? 'bg-[var(--surface-active)] text-[var(--text)] font-medium shadow-[inset_0_1px_0_var(--hairline-top)] transition-colors duration-150'
+                              : 'sidebar-item text-[var(--text-muted)]'
                           }`}
                         >
                           <span
-                            class={`mt-1 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full text-[10px] font-mono ${
+                            class={`inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full text-[10px] font-mono ${
                               isDone
                                 ? 'text-[var(--success)]'
                                 : isActive
                                   ? 'text-[var(--accent-text)]'
-                                  : 'text-[var(--text-subtle)]'
+                                  : 'text-[var(--text-subtle)] group-hover:text-[var(--text-muted)] transition-colors'
                             }`}
                             aria-hidden="true"
                           >
@@ -139,7 +139,7 @@ export default function SidebarAccordion({ phases, currentSlug, currentPhase }: 
                               <span>{String(lesson.order).padStart(2, '0')}</span>
                             )}
                           </span>
-                          <span class="flex-1">{lesson.title}</span>
+                          <span class="min-w-0 flex-1 truncate">{lesson.title}</span>
                         </a>
                       </li>
                     );
@@ -155,8 +155,8 @@ export default function SidebarAccordion({ phases, currentSlug, currentPhase }: 
 
   return (
     <>
-      <aside class="hidden lg:block w-64 shrink-0">
-        <div class="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto pr-2">
+      <aside class="hidden lg:block w-72 shrink-0">
+        <div class="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto pl-1 pr-2 py-0.5">
           {navContent}
         </div>
       </aside>
