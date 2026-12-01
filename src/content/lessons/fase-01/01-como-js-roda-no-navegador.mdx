@@ -1,0 +1,69 @@
+---
+title: "Como o JavaScript roda no navegador"
+description: "Onde o código executa, como carregar scripts com type='module', modo estrito e a diferença entre expressões e instruções."
+phase: 1
+phaseTitle: "Fundamentos da Linguagem"
+order: 1
+slug: "como-js-roda-no-navegador"
+keywords: ["script", "module", "use strict", "console", "expressão", "instrução"]
+estimatedMinutes: 7
+baseline:
+  status: "widely"
+  label: "Amplamente disponível"
+---
+
+O navegador interpreta JavaScript dentro de um motor dedicado (como V8 no Chrome/Edge, SpiderMonkey no Firefox e JavaScriptCore no Safari). Cada aba possui seu próprio ambiente de execução isolado, com acesso ao `document`, ao `window` e às Web APIs.
+
+## Carregando scripts modernos no HTML
+
+A forma recomendada hoje é usar `<script type="module">`. Scripts do tipo módulo:
+
+- Carregam em paralelo ao HTML e executam somente após o parsing do documento (comportamento equivalente a `defer`).
+- Ativam o modo estrito (`strict mode`) automaticamente, impedindo criação acidental de variáveis globais e atribuindo erros reais a falhas silenciosas.
+- Isolam suas variáveis no próprio arquivo, evitando poluir o escopo global `window`.
+
+```html
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body></body>
+</html>
+```
+
+## Expressões vs. Instruções
+
+Uma **expressão** produz um valor (`2 + 3`, `'JS'.toLowerCase()`, `preco * 0.9`). Uma **instrução** executa uma ação (`const total = 10;`, `if (...) { ... }`, `return`).
+
+Entender essa diferença evita erros comuns ao montar templates, callbacks e arrow functions.
+
+<JsRunner
+  title="Expressões, instruções e saída no console"
+  code={`const linguagem = "JavaScript";
+const ano = 2026;
+
+// Expressões produzem valores que podem ser combinados
+const mensagem = \`Estudando \${linguagem} em \${ano}\`;
+console.log(mensagem);
+
+// Valores distintos podem ser inspecionados juntos
+console.log("Soma:", 14 + 28, "Comparação:", ano >= 2025);`}
+/>
+
+## Modo estrito e falhas silenciosas
+
+No JavaScript antigo, esquecer a declaração de uma variável criava uma propriedade global em `window` sem avisar. Em módulos ES, isso lança um `ReferenceError` imediato.
+
+<CodeCompare
+  title="Inclusão de scripts e escopo"
+  legacyLabel="Legado (script global sem module)"
+  modernLabel="Jeito Moderno (ES Module)"
+  legacyCode={`<script src="utils.js"></script>
+<script src="app.js"></script>
+<!-- Variáveis de topo vazam para window -->`}
+  modernCode={`<script type="module" src="app.js"></script>
+<!-- Escopo isolado, defer automático e strict mode -->`}
+  explanation="Com type='module', a ordem de execução é garantida após o HTML e você pode importar apenas o que precisa com import/export."
+/>

@@ -1,0 +1,80 @@
+---
+title: "Fetch API, JSON e cancelamento"
+description: "Requisições HTTP com fetch(), checagem de response.ok, Headers, FormData, AbortController, AbortSignal.timeout() e AbortSignal.any()."
+phase: 5
+phaseTitle: "Assincronicidade, Event Loop e Rede"
+order: 21
+slug: "fetch-api-e-abortsignal"
+keywords: ["fetch", "response.ok", "AbortController", "AbortSignal.timeout", "AbortSignal.any", "JSON", "Headers"]
+estimatedMinutes: 11
+baseline:
+  status: "widely"
+  year: 2024
+  label: "AbortSignal.any: Baseline 2024"
+---
+
+A **Fetch API** substitui completamente o antigo `XMLHttpRequest` com uma interface baseada em Promises e integrada a `Request`, `Response`, `Headers` e `AbortSignal`.
+
+## Regra fundamental: `fetch()` não rejeita em HTTP 404 ou 500
+
+A Promise retornada por `fetch()` só rejeita em falhas de rede ou cancelamento. Respostas com status `404` ou `500` resolvem normalmente — por isso, **sempre** verifique `response.ok` antes de chamar `response.json()`.
+
+## Timeout declarativo e cancelamento composto
+
+<BaselineBadge status="widely" year={2024} label="AbortSignal.timeout e any: Baseline 2024" />
+
+Em vez de criar um `AbortController` manual com `setTimeout`, passe `signal: AbortSignal.timeout(5000)`. Se precisar combinar cancelamento manual do usuário com um prazo máximo, una os dois sinais com `AbortSignal.any([controller.signal, AbortSignal.timeout(5000)])`.
+
+Note que `AbortSignal.timeout(ms)` rejeita com `DOMException` cujo `.name` é `'TimeoutError'`, enquanto `controller.abort()` gera `'AbortError'`.
+
+<JsRunner
+  title="Simulando validação de resposta e AbortSignal.timeout"
+  code={`// Simulamos um Response nativo para testar sem depender de rede externa
+const respostaErro = new Response(JSON.stringify({ erro: "Não encontrado" }), {
+  status: 404,
+  headers: { "Content-Type": "application/json" },
+});
+
+function validarResposta(res) {
+  if (!res.ok) {
+    throw new Error(\`Falha HTTP \${res.status}\`, { cause: res });
+  }
+  return res.json();
+}
+
+try {
+  await validarResposta(respostaErro);
+} catch (erro) {
+  console.error("Erro tratado:", erro.message);
+}
+
+// Testando sinal composto com timeout curto
+const usuarioCtrl = new AbortController();
+const sinalComposto = AbortSignal.any([
+  usuarioCtrl.signal,
+  AbortSignal.timeout(40),
+]);
+
+sinalComposto.addEventListener("abort", () => {
+  console.log("Cancelado com motivo:", sinalComposto.reason?.name);
+});
+
+await new Promise((r) => setTimeout(r, 60));`}
+/>
+
+<CodeCompare
+  title="Requisição HTTP com timeout"
+  legacyLabel="Legado (XMLHttpRequest ou timer manual)"
+  modernLabel="Jeito Moderno (fetch + AbortSignal.timeout)"
+  legacyCode={`const xhr = new XMLHttpRequest();
+xhr.open("GET", "/api/dados");
+xhr.timeout = 5000;
+xhr.onload = function () { /* ... */ };
+xhr.send();`}
+  modernCode={`const res = await fetch("/api/dados", {
+  signal: AbortSignal.timeout(5000),
+});
+if (!res.ok) throw new Error(\`HTTP \${res.status}\`);
+const dados = await res.json();`}
+  explanation="fetch com AbortSignal.timeout() reduz código repetitivo, integra-se com async/await e limpa o timer automaticamente quando a resposta chega."
+/>

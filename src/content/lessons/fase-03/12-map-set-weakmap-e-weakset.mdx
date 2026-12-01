@@ -1,0 +1,56 @@
+---
+title: "Map, Set, WeakMap e WeakSet"
+description: "Quando escolher coleções dedicadas em vez de objetos literais e como usar as operações nativas de conjunto do Set."
+phase: 3
+phaseTitle: "Estruturas de Dados e Manipulação"
+order: 12
+slug: "map-set-weakmap-e-weakset"
+keywords: ["Map", "Set", "WeakMap", "WeakSet", "union", "intersection", "difference", "isSubsetOf"]
+estimatedMinutes: 9
+baseline:
+  status: "newly"
+  year: 2024
+  label: "Set methods: Baseline 2024"
+---
+
+Objetos literais (`{}`) funcionam bem para registros com chaves fixas conhecidas em tempo de escrita. Quando você precisa de um dicionário dinâmico com inserções e remoções frequentes, ou de chaves que não são strings, `Map` e `Set` são as estruturas adequadas.
+
+## `Map` vs. Objeto literal
+
+- `Map` aceita qualquer valor como chave (objetos, funções, números, strings).
+- Mantém a ordem exata de inserção e expõe `.size` diretamente.
+- Não herda chaves de `Object.prototype` (como `toString` ou `constructor`).
+
+## `Set` e operações nativas de conjunto
+
+`Set` armazena valores únicos com busca `O(1)` via `.has(valor)`. Desde o ES2025 / Baseline 2024, `Set.prototype` inclui métodos matemáticos nativos: `.union()`, `.intersection()`, `.difference()`, `.symmetricDifference()`, `.isSubsetOf()`, `.isSupersetOf()` e `.isDisjointFrom()`.
+
+<JsRunner
+  title="Map e operações nativas de Set"
+  code={`const trilhaFront = new Set(["html", "css", "js", "dom"]);
+const trilhaNode = new Set(["js", "http", "streams"]);
+
+console.log("Em comum:", trilhaFront.intersection(trilhaNode));
+console.log("Apenas front:", trilhaFront.difference(trilhaNode));
+console.log("União:", trilhaFront.union(trilhaNode));
+
+// Map com chaves que são objetos
+const metadados = new Map();
+const modulo = { id: 12 };
+metadados.set(modulo, { visualizacoes: 3 });
+console.log("Leitura por objeto:", metadados.get(modulo));`}
+/>
+
+## `WeakMap` e `WeakSet`
+
+`WeakMap` e `WeakSet` aceitam apenas objetos (e símbolos não registrados) como chave e mantêm referências **fracas**. Quando o objeto deixa de ser referenciado no restante do programa, o coletor de lixo pode removê-lo da memória automaticamente — útil para caches associados a nós do DOM ou instâncias de classe.
+
+<CodeCompare
+  title="Interseção de listas sem duplicatas"
+  legacyLabel="Filtro manual O(n*m)"
+  modernLabel="Jeito Moderno (Set.intersection)"
+  legacyCode={`const comuns = listaA.filter((item) => listaB.includes(item));
+// Inclui duplicatas e percorre listaB a cada passo`}
+  modernCode={`const comuns = [...new Set(listaA).intersection(new Set(listaB))];`}
+  explanation="Os métodos de conjunto do Set operam de forma direta, sem duplicatas e com leitura semântica imediata."
+/>

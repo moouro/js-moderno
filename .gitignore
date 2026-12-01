@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.agents/
+.wrangler/
+.env
+.env.*
+npm-debug.log*
+.DS_Store

@@ -1,0 +1,75 @@
+---
+title: "Armazenamento no navegador"
+description: "localStorage, sessionStorage, serialização segura, limites de quota e visão geral de IndexedDB."
+phase: 7
+phaseTitle: "Web APIs Modernas e Dados"
+order: 27
+slug: "armazenamento-no-navegador"
+keywords: ["localStorage", "sessionStorage", "IndexedDB", "armazenamento", "JSON", "quota"]
+estimatedMinutes: 8
+baseline:
+  status: "widely"
+  label: "Amplamente disponível"
+---
+
+O navegador oferece diferentes camadas de persistência no cliente. Escolher a opção certa evita travamentos e erros de limite de espaço.
+
+## Comparando os mecanismos
+
+- `localStorage`: chave-valor síncrono que guarda apenas **strings** (~5 MB por origem) e persiste entre sessões. Ideal para preferências leves (tema, progresso simples).
+- `sessionStorage`: mesma API de `localStorage`, porém isolada à aba atual e descartada quando a aba fecha.
+- `IndexedDB`: banco NoSQL assíncrono transacional no navegador, capaz de guardar megabytes ou gigabytes de objetos estruturados, arrays e `Blob`s sem bloquear a interface.
+
+## Boas práticas obrigatórias com Web Storage
+
+Sempre envolva leituras e escritas de `localStorage` em `try/catch`: ambientes com cookies bloqueados, iframes isolados (`sandbox`) ou cota cheia lançam `SecurityError` ou `QuotaExceededError`. Além disso, nunca grave tokens sensíveis ou dados privados em `localStorage`, pois qualquer script na origem consegue lê-lo.
+
+<JsRunner
+  title="Wrapper resiliente para armazenamento local com fallback"
+  code={`function criarArmazenamento(chave) {
+  const memoria = new Map();
+
+  return {
+    salvar(dados) {
+      const serializado = JSON.stringify(dados);
+      try {
+        localStorage.setItem(chave, serializado);
+        return "localStorage";
+      } catch {
+        memoria.set(chave, serializado);
+        return "memoria (sandbox/privado)";
+      }
+    },
+    ler(padrao = null) {
+      try {
+        const bruto = localStorage.getItem(chave) ?? memoria.get(chave);
+        return bruto ? JSON.parse(bruto) : padrao;
+      } catch {
+        return padrao;
+      }
+    },
+  };
+}
+
+const store = criarArmazenamento("js-preferencias");
+const destino = store.salvar({ tema: "dark", concluido: [1, 2, 3] });
+console.log("Gravado em:", destino);
+console.log("Lido de volta:", store.ler());`}
+/>
+
+<CodeCompare
+  title="Leitura segura de JSON no localStorage"
+  legacyLabel="Sem proteção (quebra em JSON corrompido ou sandbox)"
+  modernLabel="Jeito Moderno (try/catch + validação)"
+  legacyCode={`const user = JSON.parse(localStorage.getItem("user"));
+console.log(user.nome); // TypeError se null ou SyntaxError`}
+  modernCode={`function lerStorage(chave, padrao) {
+  try {
+    const raw = localStorage.getItem(chave);
+    return raw ? JSON.parse(raw) : padrao;
+  } catch {
+    return padrao;
+  }
+}`}
+  explanation="Um wrapper com try/catch protege contra JSON inválido, modo restrito do navegador e ausência inicial da chave."
+/>

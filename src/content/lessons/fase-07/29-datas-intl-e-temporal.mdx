@@ -1,0 +1,70 @@
+---
+title: "Datas, fusos horários e Temporal"
+description: "Armadilhas clássicas do objeto Date, formatação precisa com Intl.DateTimeFormat e introdução à Temporal API."
+phase: 7
+phaseTitle: "Web APIs Modernas e Dados"
+order: 29
+slug: "datas-intl-e-temporal"
+keywords: ["Date", "Intl.DateTimeFormat", "Intl.RelativeTimeFormat", "Temporal", "fusos horários", "timezone"]
+estimatedMinutes: 10
+baseline:
+  status: "limited"
+  label: "Temporal: Em adoção (Intl: Amplo)"
+---
+
+O objeto `Date` original do JavaScript carrega decisões problemáticas de 1995: meses indexados em zero (`0` é janeiro), mutabilidade por padrão e parsing inconsistente de strings sem fuso horário.
+
+## Formatando datas hoje: `Intl.DateTimeFormat`
+
+Para exibir datas e horas para humanos, nunca concatene `getDate() + '/' + (getMonth() + 1)`. Use `Intl.DateTimeFormat` (com suporte completo a fusos IANA como `'America/Sao_Paulo'`) e `Intl.RelativeTimeFormat` para rótulos relativos ("há 2 dias").
+
+## O futuro das datas: `Temporal` API
+
+<BaselineBadge status="limited" label="Temporal: Em adoção nos navegadores" />
+
+A especificação `Temporal` resolve os defeitos de `Date` com tipos imutáveis e explícitos:
+
+- `Temporal.PlainDate`: data de calendário sem fuso horário (ex.: aniversário `2026-12-01`).
+- `Temporal.ZonedDateTime`: data e hora exatas vinculadas a um fuso IANA e calendário.
+- `Temporal.Instant`: ponto exato na linha do tempo UTC.
+- Operações claras como `.add({ days: 7 })` e `.until(outraData)` que sempre retornam novas instâncias.
+
+<JsRunner
+  title="Formatação com Intl e detecção progressiva de Temporal"
+  code={`const agora = new Date();
+
+const formatadorBR = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "long",
+  timeStyle: "short",
+  timeZone: "America/Sao_Paulo",
+});
+
+const relativo = new Intl.RelativeTimeFormat("pt-BR", { numeric: "auto" });
+
+console.log("São Paulo:", formatadorBR.format(agora));
+console.log("Relativo:", relativo.format(-1, "day"), "|", relativo.format(3, "day"));
+
+if (typeof Temporal !== "undefined") {
+  const hoje = Temporal.Now.plainDateISO();
+  const emSeteDias = hoje.add({ days: 7 });
+  console.log("Temporal hoje:", hoje.toString(), "→ +7 dias:", emSeteDias.toString());
+} else {
+  console.log("Temporal ainda não nativo neste runtime; usando Intl + Date ISO.");
+}`}
+/>
+
+<CodeCompare
+  title="Formatação e aritmética de datas"
+  legacyLabel="Armadilha com Date manual"
+  modernLabel="Jeito Moderno (Intl / Temporal)"
+  legacyCode={`const d = new Date("2026-03-10");
+// Meses começam em 0! E string ISO sem hora assume UTC,
+// podendo exibir dia 09 em fusos negativos.
+const texto = d.getDate() + "/" + (d.getMonth() + 1);`}
+  modernCode={`const fmt = new Intl.DateTimeFormat("pt-BR", {
+  timeZone: "America/Sao_Paulo",
+});
+// Ou com Temporal (imutável e sem bug de mês 0):
+// Temporal.PlainDate.from("2026-03-10").add({ days: 5 });`}
+  explanation="Declarar explicitamente o fuso horário em Intl.DateTimeFormat evita deslocamentos de um dia ao interpretar datas ISO."
+/>

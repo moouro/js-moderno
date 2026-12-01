@@ -1,0 +1,59 @@
+---
+title: "Operadores e controle de fluxo"
+description: "Igualdade estrita, operadores lógicos em curto-circuito, coalescência nula (??), encadeamento opcional (?.) e condicionais."
+phase: 1
+phaseTitle: "Fundamentos da Linguagem"
+order: 3
+slug: "operadores-e-controle-de-fluxo"
+keywords: ["===", "??", "?.", "if", "switch", "ternário", "truthy", "falsy"]
+estimatedMinutes: 8
+baseline:
+  status: "widely"
+  label: "Amplamente disponível"
+---
+
+A escolha certa de operadores elimina verificações redundantes e protege contra bugs sutis envolvendo `0`, strings vazias `""` e `false`.
+
+## Igualdade estrita e valores falsy
+
+Sempre compare valores com `===` e `!==`. Os operadores `==` e `!=` aplicam coerções implícitas difíceis de prever (`"" == 0` retorna `true`, e `null == undefined` também retorna `true`).
+
+Em condições booleanas (`if`, `&&`, `||`), apenas sete valores são considerados **falsy**: `false`, `0`, `-0`, `0n`, `""`, `null`, `undefined` e `NaN`. Todo o restante — incluindo `[]` e `{}` — é **truthy**.
+
+## Coalescência nula (`??`) e encadeamento opcional (`?.`)
+
+O operador `||` falha quando `0`, `false` ou `""` são valores válidos. O operador `??` só recorre ao valor padrão quando o lado esquerdo é `null` ou `undefined`.
+
+Combinado com `?.`, você lê propriedades aninhadas sem lançar `TypeError` caso um nível intermediário não exista.
+
+<JsRunner
+  title="Diferença prática entre || e ??"
+  code={`const configuracao = {
+  tentativas: 0,
+  titulo: "",
+  rede: null,
+};
+
+// || descarta 0 e "" porque são falsy
+console.log("Com ||:", configuracao.tentativas || 3);
+console.log("Com ??:", configuracao.tentativas ?? 3);
+
+// ?. evita erro ao acessar propriedade de null/undefined
+const timeout = configuracao.rede?.timeoutMs ?? 5000;
+console.log("Timeout efetivo:", timeout);`}
+/>
+
+## Estruturas condicionais limpas
+
+Prefira retornos antecipados (early return) em vez de vários níveis de `if/else` aninhados. Quando precisar mapear múltiplos valores fixos, avalie um `switch` com `break` ou um objeto/Map de consulta.
+
+<CodeCompare
+  title="Valores padrão seguros"
+  legacyLabel="Armadilha com ||"
+  modernLabel="Jeito Moderno com ?? e ?."
+  legacyCode={`const porta = config && config.servidor && config.servidor.porta || 3000;
+// Se porta for 0, vira 3000 sem aviso`}
+  modernCode={`const porta = config?.servidor?.porta ?? 3000;
+// Só assume 3000 quando porta for null ou undefined`}
+  explanation="Encadeamento opcional (?.) e coalescência nula (??) preservam valores válidos como 0, false e string vazia."
+/>

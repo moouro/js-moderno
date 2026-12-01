@@ -1,0 +1,68 @@
+---
+title: "Tratamento de erros"
+description: "try/catch/finally, hierarquia de Error, classes de erro customizadas e encadeamento estruturado com { cause }."
+phase: 2
+phaseTitle: "Funções, Escopo e Erros"
+order: 8
+slug: "tratamento-de-erros"
+keywords: ["try", "catch", "finally", "Error", "cause", "throw", "custom error"]
+estimatedMinutes: 8
+baseline:
+  status: "widely"
+  year: 2022
+  label: "Amplamente disponível (2022)"
+---
+
+Erros acontecem em entrada de usuário, leitura de JSON e chamadas de rede. O papel do `try/catch` não é esconder falhas, mas capturá-las no ponto certo para decidir como recuperar ou relatar com contexto.
+
+## Sempre lance instâncias de `Error`
+
+Nunca lance strings puras (`throw "erro"`). Instâncias de `Error` (e subclasses como `TypeError`, `RangeError`, `SyntaxError`) carregam `name`, `message` e `stack`, essenciais para depurar a origem do problema.
+
+## Encadeamento com `{ cause }` (ES2022)
+
+Quando você captura um erro de baixo nível (por exemplo, um `SyntaxError` ao parsear JSON) e quer lançar um erro de domínio mais claro, passe o erro original na opção `{ cause }` do segundo argumento de `Error`. Assim você preserva a causa raiz sem concatenar mensagens manualmente.
+
+<JsRunner
+  title="Erro customizado e encadeamento com { cause }"
+  code={`class ConfigInvalidaError extends Error {
+  constructor(mensagem, options) {
+    super(mensagem, options);
+    this.name = "ConfigInvalidaError";
+  }
+}
+
+function lerConfig(textoJson) {
+  try {
+    return JSON.parse(textoJson);
+  } catch (err) {
+    throw new ConfigInvalidaError("Falha ao interpretar JSON de configuração", {
+      cause: err,
+    });
+  }
+}
+
+try {
+  lerConfig("{ porta: 3000 }"); // JSON inválido (chave sem aspas)
+} catch (erro) {
+  console.error(erro.name, "→", erro.message);
+  console.error("Causa original:", erro.cause?.name, "→", erro.cause?.message);
+}`}
+/>
+
+<CodeCompare
+  title="Re-lançando erros entre camadas"
+  legacyLabel="Concatenação de string (perde stack original)"
+  modernLabel="Jeito Moderno ({ cause })"
+  legacyCode={`try {
+  return JSON.parse(raw);
+} catch (err) {
+  throw new Error("Erro ao carregar perfil: " + err.message);
+}`}
+  modernCode={`try {
+  return JSON.parse(raw);
+} catch (err) {
+  throw new Error(\`Erro ao carregar perfil: \${err.message}\`, { cause: err });
+}`}
+  explanation="A propriedade error.cause (não-enumerável pela especificação) mantém o objeto Error original intacto para logs e depuração."
+/>

@@ -1,0 +1,72 @@
+---
+title: "Strings, números, Intl e RegExp"
+description: "Template literals, métodos modernos de texto, formatação localizada com Intl e expressões regulares seguras com RegExp.escape()."
+phase: 3
+phaseTitle: "Estruturas de Dados e Manipulação"
+order: 9
+slug: "strings-numeros-intl-e-regexp"
+keywords: ["string", "Intl", "NumberFormat", "RegExp", "RegExp.escape", "replaceAll", "toWellFormed"]
+estimatedMinutes: 10
+baseline:
+  status: "newly"
+  year: 2025
+  label: "Recém-disponível (2025)"
+---
+
+JavaScript oferece APIs nativas no próprio navegador para formatar moedas, datas e listas no idioma do usuário sem instalar bibliotecas externas.
+
+## Strings modernas
+
+Prefira métodos expressivos para inspeção e transformação:
+
+- `startsWith()`, `endsWith()`, `includes()`: verificações legíveis sem `indexOf(...) !== -1`.
+- `trimStart()`, `trimEnd()`, `padStart()`, `padEnd()`: limpeza e alinhamento.
+- `replaceAll(busca, substituto)`: substitui todas as ocorrências sem precisar de regex com flag `g`.
+- `isWellFormed()` / `toWellFormed()` (ES2024): detecta e corrige pares substitutos UTF-16 inválidos antes de enviar texto para APIs externas.
+
+## Formatação localizada com `Intl`
+
+O namespace `Intl` adapta números, moedas, porcentagens e listas às regras de cada região (`pt-BR`, `en-US`, etc.).
+
+<JsRunner
+  title="Formatação com Intl e métodos modernos de string"
+  code={`const preco = 1499.9;
+const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+});
+
+const lista = new Intl.ListFormat("pt-BR", {
+  style: "long",
+  type: "conjunction",
+});
+
+console.log("Preço:", formatadorMoeda.format(preco));
+console.log("Módulos:", lista.format(["Strings", "Objetos", "Arrays"]));
+
+const codigo = "42".padStart(5, "0");
+console.log("Código formatado:", codigo);
+console.log("replaceAll:", "a-b-c".replaceAll("-", "/"));`}
+/>
+
+## Expressões regulares seguras com `RegExp.escape()`
+
+Ao montar uma `RegExp` a partir de texto digitado pelo usuário (como um termo de busca contendo `.`, `+` ou `?`), caracteres especiais podem alterar o padrão ou lançar `SyntaxError`. `RegExp.escape(texto)` escapa automaticamente esses metacaracteres.
+
+<BaselineBadge status="newly" year={2025} label="RegExp.escape(): Baseline 2025" />
+
+<CodeCompare
+  title="Substituição global e busca literal"
+  legacyLabel="Armadilha / Legado"
+  modernLabel="Jeito Moderno"
+  legacyCode={`// Sem escapar, "." casa qualquer caractere!
+const termo = "v1.2";
+const regex = new RegExp(termo, "gi");
+"v102 v1.2".replace(regex, "[X]");`}
+  modernCode={`const termo = "v1.2";
+const seguro = typeof RegExp.escape === "function"
+  ? RegExp.escape(termo)
+  : termo.replace(/[.*+?^\${}()|[\\]\\\\]/g, "\\\\$&");
+const regex = new RegExp(seguro, "gi");`}
+  explanation="RegExp.escape() tornou-se padrão no ES2025 / Baseline 2025. O fallback condicional protege ambientes que ainda executam motores anteriores."
+/>

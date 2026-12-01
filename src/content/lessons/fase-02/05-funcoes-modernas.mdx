@@ -1,0 +1,57 @@
+---
+title: "Funções modernas"
+description: "Declarações, expressões, arrow functions, parâmetros padrão, parâmetro rest (...args) e desestruturação na assinatura."
+phase: 2
+phaseTitle: "Funções, Escopo e Erros"
+order: 5
+slug: "funcoes-modernas"
+keywords: ["function", "arrow function", "rest", "parâmetros padrão", "desestruturação"]
+estimatedMinutes: 8
+baseline:
+  status: "widely"
+  label: "Amplamente disponível"
+---
+
+Funções em JavaScript são valores de primeira classe: podem ser guardadas em constantes, passadas como argumento e retornadas por outras funções.
+
+## Declaração vs. Arrow Function
+
+Use **declarações de função** (`function nome() {}`) para funções de topo reutilizáveis ou métodos que dependam do próprio `this` dinâmico. Use **arrow functions** (`const fn = () => {}`) para callbacks curtos, transformações de array e funções que precisam manter o `this` do escopo onde foram criadas.
+
+Quando uma arrow function retorna um objeto literal de forma implícita, envolva o objeto em parênteses para não confundir chaves de objeto com bloco de função: `() => ({ ok: true })`.
+
+## Parâmetros padrão e Rest (`...args`)
+
+Parâmetros padrão só entram em ação quando o argumento é omitido ou `undefined`. Já o parâmetro rest (`...args`) agrupa os argumentos restantes em um **array real**, substituindo o antigo objeto `arguments`.
+
+<JsRunner
+  title="Parâmetros padrão, rest e desestruturação"
+  code={`function criarUsuario({ nome, perfil = "estudante" }, ...habilidades) {
+  return {
+    nome,
+    perfil,
+    habilidades,
+    resumo: \`\${nome} (\${perfil}) — \${habilidades.length} habilidade(s)\`,
+  };
+}
+
+const u1 = criarUsuario({ nome: "Clara" }, "JS", "DOM", "Fetch");
+const u2 = criarUsuario({ nome: "Lucas", perfil: "mentor" }, "ES Modules");
+
+console.log(u1.resumo);
+console.log(u2);`}
+/>
+
+<CodeCompare
+  title="Argumentos variáveis"
+  legacyLabel="Legado (arguments)"
+  modernLabel="Jeito Moderno (parâmetro rest)"
+  legacyCode={`function somar() {
+  // arguments não é Array real, não tem .reduce()
+  var args = Array.prototype.slice.call(arguments);
+  return args.reduce(function (acc, n) { return acc + n; }, 0);
+}`}
+  modernCode={`const somar = (...numeros) =>
+  numeros.reduce((acc, n) => acc + n, 0);`}
+  explanation="O parâmetro rest (...numeros) entrega diretamente um Array verdadeiro e funciona tanto em funções tradicionais quanto em arrow functions."
+/>

@@ -1,0 +1,77 @@
+---
+title: "Arrays modernos e imutabilidade"
+description: "Transformações funcionais, métodos não-mutáveis (toSorted, toReversed, toSpliced, with), busca reversa e Object.groupBy()."
+phase: 3
+phaseTitle: "Estruturas de Dados e Manipulação"
+order: 11
+slug: "arrays-modernos-e-imutabilidade"
+keywords: ["array", "toSorted", "toReversed", "toSpliced", "with", "findLast", "groupBy", "at"]
+estimatedMinutes: 11
+baseline:
+  status: "newly"
+  year: 2024
+  label: "Recém-disponível (2023–2024)"
+---
+
+Métodos clássicos como `.sort()`, `.reverse()` e `.splice()` alteram o array original no local. Isso gera efeitos colaterais difíceis de rastrear quando a mesma lista é lida por outros trechos do código.
+
+## Métodos que retornam uma nova cópia (ES2023)
+
+Desde o ES2023, você dispõe de equivalentes não-mutáveis que não exigem `[...arr]` antes da chamada:
+
+- `arr.toSorted(compareFn)`: retorna uma nova cópia ordenada.
+- `arr.toReversed()`: retorna uma nova cópia invertida.
+- `arr.toSpliced(inicio, remover, ...inserir)`: remove/insere itens em uma nova cópia.
+- `arr.with(indice, novoValor)`: substitui um único item (aceita índices negativos como `-1`).
+- `arr.findLast(fn)` e `arr.findLastIndex(fn)`: buscam de trás para frente sem criar cópia invertida.
+- `arr.at(indice)`: acessa por índice positivo ou negativo (`arr.at(-1)` pega o último item).
+
+## Agrupamento nativo com `Object.groupBy()` (ES2024)
+
+<BaselineBadge status="newly" year={2024} label="Object.groupBy: Baseline 2024" />
+
+Em vez de acumular dicionários manualmente com `.reduce()`, use `Object.groupBy(iteravel, fn)` para agrupar por strings ou `Map.groupBy(iteravel, fn)` quando a chave for um objeto ou número.
+
+Atenção: `Object.groupBy()` retorna um objeto com protótipo `null`, então não chame `.hasOwnProperty()` nele — use `Object.hasOwn(grupos, chave)` ou `grupos[chave] ?? []`.
+
+<JsRunner
+  title="Métodos não-mutáveis e Object.groupBy"
+  code={`const tarefas = [
+  { id: 1, titulo: "Ler guia", prioridade: 2, status: "feita" },
+  { id: 2, titulo: "Testar código", prioridade: 5, status: "aberta" },
+  { id: 3, titulo: "Revisar DOM", prioridade: 1, status: "feita" },
+];
+
+// Ordenação e atualização sem alterar 'tarefas'
+const porPrioridade = tarefas.toSorted((a, b) => b.prioridade - a.prioridade);
+const atualizada = tarefas.with(-1, { ...tarefas.at(-1), status: "aberta" });
+
+// Busca reversa preservando o índice original
+const ultimaFeita = tarefas.findLast((t) => t.status === "feita");
+
+// Agrupamento nativo em uma linha
+const porStatus = Object.groupBy(tarefas, (t) => t.status);
+
+console.log("Original intacto (1º item):", tarefas[0].titulo);
+console.log("Maior prioridade:", porPrioridade[0].titulo);
+console.log("Último item atualizado:", atualizada.at(-1).status);
+console.log("Última feita:", ultimaFeita?.titulo);
+console.log("Agrupado:", porStatus.feita?.length, "feitas /", porStatus.aberta?.length, "abertas");`}
+/>
+
+<CodeCompare
+  title="Ordenação imutável e agrupamento"
+  legacyLabel="Armadilha / Redundante"
+  modernLabel="Jeito Moderno"
+  legacyCode={`// .sort() muta o array original!
+const ordenados = [...itens].sort((a, b) => a.preco - b.preco);
+
+const grupos = itens.reduce((acc, item) => {
+  (acc[item.categoria] ||= []).push(item);
+  return acc;
+}, {});`}
+  modernCode={`const ordenados = itens.toSorted((a, b) => a.preco - b.preco);
+
+const grupos = Object.groupBy(itens, (item) => item.categoria);`}
+  explanation="toSorted() evita a cópia intermediária com spread, e Object.groupBy() evita mutação de acumulador e colisões com Object.prototype."
+/>

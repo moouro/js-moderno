@@ -1,0 +1,53 @@
+---
+title: "async / await e concorrência"
+description: "Fluxo assíncrono legível, diferença entre execução sequencial e paralela, captura de erros e for await...of."
+phase: 5
+phaseTitle: "Assincronicidade, Event Loop e Rede"
+order: 20
+slug: "async-await-e-concorrencia"
+keywords: ["async", "await", "concorrência", "Promise.all", "for await", "try/catch"]
+estimatedMinutes: 9
+baseline:
+  status: "widely"
+  label: "Amplamente disponível"
+---
+
+`async` e `await` permitem escrever código assíncrono com aparência sequencial, usando `try/catch` padrão para capturar rejeições de Promises.
+
+## Armadilha clássica: `await` sequencial sem necessidade
+
+Colocar `await` em duas chamadas independentes uma após a outra faz o programa esperar a primeira terminar para só então iniciar a segunda, dobrando o tempo total. Quando não há dependência entre as tarefas, dispare-as juntas e aguarde com `Promise.all()`.
+
+<JsRunner
+  title="Comparando tempo: sequencial vs. paralelo"
+  code={`const esperar = (ms, nome) =>
+  new Promise((resolve) => setTimeout(() => resolve(nome), ms));
+
+// Paralelo: as duas rodam ao mesmo tempo (~40ms no total)
+const inicio = performance.now();
+const [usuario, permissoes] = await Promise.all([
+  esperar(40, "Usuário"),
+  esperar(40, "Permissões"),
+]);
+const duracao = Math.round(performance.now() - inicio);
+
+console.log("Carregados:", usuario, "e", permissoes);
+console.log("Tempo em paralelo:", duracao, "ms");`}
+/>
+
+## Iteração assíncrona com `for await...of`
+
+Para consumir fluxos de dados que chegam em pacotes ao longo do tempo (como `ReadableStream` ou geradores assíncronos `async function*`), use `for await (const chunk of fluxo)`.
+
+<CodeCompare
+  title="Carregamento de dados independentes"
+  legacyLabel="Sequencial desnecessário (soma latências)"
+  modernLabel="Jeito Moderno (paralelo com Promise.all)"
+  legacyCode={`const perfil = await buscarPerfil(id);
+const notificacoes = await buscarNotificacoes(id);`}
+  modernCode={`const [perfil, notificacoes] = await Promise.all([
+  buscarPerfil(id),
+  buscarNotificacoes(id),
+]);`}
+  explanation="Se buscarNotificacoes não depende do retorno de buscarPerfil, disparar ambas juntas reduz o tempo total ao da requisição mais lenta."
+/>

@@ -1,0 +1,80 @@
+---
+title: "Clipboard, Web Crypto, Workers e Navigation API"
+description: "Cópia segura com Clipboard API, IDs e hashes com Web Crypto, processamento em Web Workers e panorama da Navigation API."
+phase: 7
+phaseTitle: "Web APIs Modernas e Dados"
+order: 28
+slug: "clipboard-crypto-workers-e-navigation"
+keywords: ["Clipboard API", "crypto.randomUUID", "Web Crypto", "Web Workers", "Navigation API"]
+estimatedMinutes: 10
+baseline:
+  status: "newly"
+  year: 2026
+  label: "Navigation API: Baseline 2026"
+---
+
+Aplicações web modernas contam com APIs nativas para interagir com a área de transferência, gerar identificadores criptográficos, mover cálculos pesados para fora da thread principal e gerenciar rotas.
+
+## `Clipboard API` e `Web Crypto`
+
+- `navigator.clipboard.writeText(texto)`: copia texto de forma assíncrona após interação do usuário (em HTTPS ou `localhost`), substituindo `document.execCommand('copy')`.
+- `crypto.randomUUID()`: gera UUIDs v4 criptograficamente seguros sem bibliotecas externas.
+- `crypto.subtle.digest('SHA-256', bytes)`: calcula hashes criptográficos nativos no navegador.
+
+## `Web Workers`
+
+Um **Web Worker** executa scripts em uma thread paralela separada, trocando mensagens com a página via `postMessage()`. Use workers quando precisar processar planilhas grandes, imagens ou parsing pesado sem congelar cliques e animações.
+
+## Panorama da `Navigation API`
+
+<BaselineBadge status="newly" year={2026} label="Navigation API: Baseline 2026" />
+
+A `Navigation API` (`window.navigation`) moderniza o roteamento em SPAs substituindo a combinação fragmentada de `history.pushState` e eventos `popstate` por um único evento `navigate` com suporte a interceptação e histórico estruturado.
+
+<JsRunner
+  title="Web Crypto (UUID + SHA-256) e cálculo em Web Worker"
+  code={`// 1. UUID v4 nativo
+const id = crypto.randomUUID();
+console.log("UUID gerado:", id);
+
+// 2. Hash SHA-256 nativo
+const bytes = new TextEncoder().encode("JS Moderno");
+const hashBuffer = await crypto.subtle.digest("SHA-256", bytes);
+const hashHex = Array.from(new Uint8Array(hashBuffer))
+  .map((b) => b.toString(16).padStart(2, "0"))
+  .join("");
+console.log("SHA-256:", hashHex.slice(0, 24) + "...");
+
+// 3. Web Worker criado a partir de um Blob
+const codigoWorker = \`
+  self.onmessage = (e) => {
+    const soma = e.data.reduce((a, b) => a + b, 0);
+    self.postMessage(soma);
+  };
+\`;
+const workerUrl = URL.createObjectURL(new Blob([codigoWorker], { type: "text/javascript" }));
+const worker = new Worker(workerUrl);
+
+const resultado = await new Promise((resolve) => {
+  worker.onmessage = (e) => resolve(e.data);
+  worker.postMessage([10, 20, 30, 40]);
+});
+
+worker.terminate();
+URL.revokeObjectURL(workerUrl);
+console.log("Soma calculada no Worker:", resultado);`}
+/>
+
+<CodeCompare
+  title="Copiando texto para a área de transferência"
+  legacyLabel="Legado (textarea oculto + execCommand)"
+  modernLabel="Jeito Moderno (Clipboard API)"
+  legacyCode={`const el = document.createElement("textarea");
+el.value = texto;
+document.body.appendChild(el);
+el.select();
+document.execCommand("copy");
+document.body.removeChild(el);`}
+  modernCode={`await navigator.clipboard.writeText(texto);`}
+  explanation="document.execCommand('copy') está depreciado e manipula a seleção do usuário. navigator.clipboard.writeText() é assíncrono, limpo e seguro."
+/>

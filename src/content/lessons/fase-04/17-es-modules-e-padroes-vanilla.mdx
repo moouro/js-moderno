@@ -1,0 +1,83 @@
+---
+title: "ES Modules e padrões em Vanilla JS"
+description: "import/export, importação dinâmica import(), Import Attributes (with { type: 'json' }) e padrões práticos (Module, Factory, Observer e Proxy)."
+phase: 4
+phaseTitle: "Contexto, Classes e Módulos"
+order: 17
+slug: "es-modules-e-padroes-vanilla"
+keywords: ["ES Modules", "import", "export", "import()", "Import Attributes", "Observer", "Proxy", "Factory"]
+estimatedMinutes: 11
+baseline:
+  status: "newly"
+  year: 2025
+  label: "Import Attributes: Baseline 2025"
+---
+
+Módulos ES (`import` / `export`) são o padrão oficial para dividir uma aplicação JavaScript em arquivos coesos e reutilizáveis no navegador.
+
+## Exportações, `import()` dinâmico e Import Attributes
+
+- **Named exports (`export function ...`):** facilitam tree-shaking e deixam explícito o que cada módulo oferece.
+- **Importação dinâmica (`await import('./modulo.js')`):** carrega código sob demanda (code splitting) apenas quando o usuário interage com um recurso ou o componente entra na tela.
+- **Import Attributes (ES2025 / Baseline 2025):** permite importar módulos não-JS declarando o tipo explicitamente: `import config from './config.json' with { type: 'json' };`.
+
+<BaselineBadge status="newly" year={2025} label="Import Attributes: Baseline 2025" />
+
+## Padrões úteis em Vanilla JS
+
+Inspirado nas boas práticas de arquitetura em JavaScript puro, três padrões resolvem a maior parte dos problemas de organização de estado e UI:
+
+1. **Observer:** um emissor mantém uma lista de inscritos (`Set`) e os notifica quando o estado muda.
+2. **Factory:** funções que retornam objetos ou serviços configurados sem exigir `new`.
+3. **Proxy:** intercepta leituras e escritas em um objeto para validação ou reatividade simples.
+
+<JsRunner
+  title="Padrões Observer + Proxy em JavaScript puro"
+  code={`function criarEstadoReativo(inicial, aoMudar) {
+  const ouvintes = new Set([aoMudar]);
+
+  const proxy = new Proxy(structuredClone(inicial), {
+    set(alvo, prop, valor) {
+      const anterior = alvo[prop];
+      alvo[prop] = valor;
+      for (const fn of ouvintes) {
+        fn({ prop, anterior, valor, estado: alvo });
+      }
+      return true;
+    },
+  });
+
+  return {
+    estado: proxy,
+    assinar: (fn) => {
+      ouvintes.add(fn);
+      return () => ouvintes.delete(fn);
+    },
+  };
+}
+
+const { estado } = criarEstadoReativo({ modulo: 1, tema: "dark" }, (evento) => {
+  console.log(\`Alterou "\${String(evento.prop)}": \${evento.anterior} → \${evento.valor}\`);
+});
+
+estado.modulo = 17;
+estado.tema = "light";`}
+/>
+
+<CodeCompare
+  title="Encapsulamento modular"
+  legacyLabel="Legado (IIFE e variáveis globais)"
+  modernLabel="Jeito Moderno (ES Modules)"
+  legacyCode={`(function (global) {
+  function formatar(v) { return v.toFixed(2); }
+  global.MeuApp = { formatar: formatar };
+})(window);`}
+  modernCode={`// moeda.js
+export function formatar(valor) {
+  return valor.toFixed(2);
+}
+
+// app.js
+import { formatar } from './moeda.js';`}
+  explanation="ES Modules oferecem isolamento por arquivo, resolução estática de dependências e carregamento nativo no navegador sem IIFEs."
+/>

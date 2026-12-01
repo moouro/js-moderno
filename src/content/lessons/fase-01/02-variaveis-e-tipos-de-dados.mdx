@@ -1,0 +1,64 @@
+---
+title: "Variáveis e tipos de dados"
+description: "Uso de const e let, os sete tipos primitivos, typeof e conversões explícitas sem coerções acidentais."
+phase: 1
+phaseTitle: "Fundamentos da Linguagem"
+order: 2
+slug: "variaveis-e-tipos-de-dados"
+keywords: ["const", "let", "primitivos", "typeof", "Number", "String", "Boolean", "bigint", "symbol"]
+estimatedMinutes: 9
+baseline:
+  status: "widely"
+  label: "Amplamente disponível"
+---
+
+Em JavaScript moderno, declare valores com `const` por padrão. Use `let` apenas quando a variável precisar ser reatribuída. Não há motivo prático para usar `var` em código novo.
+
+Note que `const` fixa a **referência** da variável, não a imutabilidade interna de objetos e arrays. Um array declarado com `const` ainda aceita alterações em seus itens, embora a variável não possa apontar para outro array.
+
+## Os 7 tipos primitivos
+
+Todo valor que não é objeto pertence a um destes sete tipos primitivos, todos imutáveis:
+
+| Tipo | Exemplo | Observação |
+| --- | --- | --- |
+| `string` | `'texto'` | Cadeia de caracteres UTF-16 |
+| `number` | `42`, `3.14`, `NaN` | Ponto flutuante de 64 bits (IEEE 754) |
+| `bigint` | `9007199254740993n` | Inteiros de precisão arbitrária |
+| `boolean` | `true`, `false` | Valores lógicos |
+| `undefined` | `undefined` | Variável declarada sem valor atribuído |
+| `null` | `null` | Ausência intencional de valor |
+| `symbol` | `Symbol('id')` | Identificador único e irrepetível |
+
+`typeof null` retorna `'object'` por um bug histórico mantido por compatibilidade. Para checar se um valor é nulo, compare diretamente com `valor === null`.
+
+<JsRunner
+  title="Tipos primitivos, typeof e BigInt"
+  code={`const nome = "Ana";
+const idade = 28;
+const idGrande = 9007199254740991n + 2n;
+let status = undefined;
+const vazio = null;
+
+console.log(typeof nome, typeof idade, typeof idGrande);
+console.log(typeof status, typeof vazio);
+console.log("Comparação segura para null:", vazio === null);
+console.log("Valor BigInt exato:", idGrande);`}
+/>
+
+## Conversão explícita de tipos
+
+Evite depender de coerção implícita (como `'5' - 2` ou `+'42'`). Converta de forma legível usando `Number()`, `String()`, `Boolean()`, `Number.parseInt(valor, 10)` e `Number.isNaN()`.
+
+<CodeCompare
+  title="Declaração e conversão de tipos"
+  legacyLabel="Armadilha / Legado"
+  modernLabel="Jeito Moderno"
+  legacyCode={`var total = "100";
+var dobro = +total * 2;
+var invalido = isNaN("abc"); // true (coerção)`}
+  modernCode={`const total = "100";
+const numero = Number(total);
+const dobro = Number.isNaN(numero) ? 0 : numero * 2;`}
+  explanation="isNaN() global converte o argumento antes de testar, retornando true para 'abc'. Number.isNaN() só retorna true quando o valor já é exatamente NaN."
+/>

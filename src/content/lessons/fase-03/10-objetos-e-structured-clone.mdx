@@ -1,0 +1,66 @@
+---
+title: "Objetos na prática e structuredClone"
+description: "Desestruturação, spread, Object.entries/fromEntries, Object.hasOwn() e cópia profunda nativa com structuredClone()."
+phase: 3
+phaseTitle: "Estruturas de Dados e Manipulação"
+order: 10
+slug: "objetos-e-structured-clone"
+keywords: ["objetos", "desestruturação", "spread", "Object.hasOwn", "Object.entries", "structuredClone"]
+estimatedMinutes: 9
+baseline:
+  status: "widely"
+  year: 2022
+  label: "Amplamente disponível (2022)"
+---
+
+Objetos agrupam dados relacionados em pares chave-valor. Saber inspecionar, transformar e copiar objetos sem efeitos colaterais evita grande parte dos bugs de estado em aplicações web.
+
+## Inspeção segura de propriedades
+
+Para verificar se uma chave pertence diretamente ao objeto (e não veio da cadeia de protótipos), use `Object.hasOwn(obj, chave)`. Ele substitui `obj.hasOwnProperty(chave)`, que quebra se o objeto tiver protótipo nulo (`Object.create(null)` ou retorno de `Object.groupBy()`).
+
+Para transformar objetos usando métodos de array, converta com `Object.entries(obj)`, aplique `.filter()` ou `.map()`, e reconstrua com `Object.fromEntries(pares)`.
+
+## Cópia profunda com `structuredClone()`
+
+O operador spread (`{ ...obj }`) faz apenas uma **cópia rasa**: objetos e arrays aninhados continuam compartilhando a mesma referência na memória.
+
+Para copiar estruturas aninhadas inteiras, use `structuredClone(valor)`. Diferente do antigo truque com `JSON.stringify`, `structuredClone()` preserva `Date`, `RegExp`, `Map`, `Set`, `ArrayBuffer`, `undefined` e até referências circulares. Ele só lança `DataCloneError` se você passar funções, nós do DOM ou `Symbol`.
+
+<JsRunner
+  title="Object.entries, Object.hasOwn e structuredClone"
+  code={`const perfil = {
+  nome: "Mariana",
+  criadoEm: new Date("2026-01-15T10:00:00Z"),
+  tags: new Set(["frontend", "js"]),
+  preferencias: { tema: "dark", fonte: 16 },
+};
+
+// Cópia profunda independente
+const copia = structuredClone(perfil);
+copia.preferencias.tema = "light";
+copia.tags.add("web-apis");
+
+console.log("Original intacto:", perfil.preferencias.tema, perfil.tags);
+console.log("Cópia alterada:", copia.preferencias.tema, copia.tags);
+console.log("Object.hasOwn:", Object.hasOwn(perfil, "nome"));
+
+// Filtrando propriedades com Object.entries + Object.fromEntries
+const notas = { a: 8, b: 4, c: 9 };
+const aprovadas = Object.fromEntries(
+  Object.entries(notas).filter(([, nota]) => nota >= 7),
+);
+console.log("Aprovadas:", aprovadas);`}
+/>
+
+<CodeCompare
+  title="Clonagem profunda de estado"
+  legacyLabel="Armadilha com JSON"
+  modernLabel="Jeito Moderno (structuredClone)"
+  legacyCode={`const copia = JSON.parse(JSON.stringify(estado));
+// Converte Date para string, perde Set/Map/undefined
+// e quebra em referências circulares`}
+  modernCode={`const copia = structuredClone(estado);
+// Preserva Date, Map, Set, TypedArrays, undefined e ciclos`}
+  explanation="structuredClone() é nativo nos navegadores e no Node.js desde 2022 (Baseline Widely available) e evita perda silenciosa de tipos."
+/>

@@ -1,0 +1,60 @@
+---
+title: "URLs, texto binário e arquivos"
+description: "Construção e leitura segura de URLs com URL e URLSearchParams, codificação UTF-8 com TextEncoder/TextDecoder, Blob e File."
+phase: 7
+phaseTitle: "Web APIs Modernas e Dados"
+order: 26
+slug: "url-text-encoder-e-arquivos"
+keywords: ["URL", "URLSearchParams", "TextEncoder", "TextDecoder", "Blob", "File", "UTF-8"]
+estimatedMinutes: 9
+baseline:
+  status: "widely"
+  label: "Amplamente disponível"
+---
+
+Manipular query strings com `.split('&')` ou converter bytes UTF-8 com `unescape(encodeURIComponent())` gera falhas em caracteres acentuados e tokens com `=`. As Web APIs nativas tratam esses formatos com exatidão.
+
+## `URL` e `URLSearchParams`
+
+`new URL(endereco)` valida e separa protocolo, host, caminho, hash e parâmetros de consulta. O objeto `.searchParams` expõe `.get()`, `.getAll()`, `.has()`, `.set()`, `.append()` e `.delete()`, atualizando a URL inteira automaticamente com codificação percentual correta.
+
+## `TextEncoder`, `TextDecoder` e `Blob`
+
+- `new TextEncoder().encode(texto)`: converte uma string JavaScript para `Uint8Array` em UTF-8.
+- `new TextDecoder().decode(bytes)`: decodifica `Uint8Array` ou `ArrayBuffer` de volta para string UTF-8 (suportando `{ stream: true }` para leitura em chunks).
+- `new Blob([conteudo], { type })`: representa dados brutos imutáveis prontos para download local, upload via `FormData` ou leitura assíncrona com `await blob.text()`.
+
+<JsRunner
+  title="URLSearchParams, TextEncoder e Blob na prática"
+  code={`const endpoint = new URL("https://api.exemplo.dev/v1/cursos?nivel=iniciante&tag=js");
+endpoint.searchParams.set("pagina", "2");
+endpoint.searchParams.append("tag", "web");
+
+console.log("URL final:", endpoint.toString());
+console.log("Todas as tags:", endpoint.searchParams.getAll("tag"));
+
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+const bytes = encoder.encode("JavaScript moderno: 100% UTF-8");
+console.log("Tamanho em bytes:", bytes.byteLength);
+console.log("Texto decodificado:", decoder.decode(bytes));
+
+const arquivo = new Blob(["console.log('ok');"], { type: "text/javascript" });
+console.log("Conteúdo do Blob:", await arquivo.text());`}
+/>
+
+<CodeCompare
+  title="Leitura de query strings e decodificação UTF-8"
+  legacyLabel="Armadilha / Legado"
+  modernLabel="Jeito Moderno"
+  legacyCode={`// Quebra quando o valor contém "=" (ex: token Base64)
+const params = location.search.slice(1).split("&").map((p) => p.split("="));
+
+// Gambiarra antiga para UTF-8
+const texto = decodeURIComponent(escape(binaryStr));`}
+  modernCode={`const params = new URL(location.href).searchParams;
+const token = params.get("token");
+
+const texto = new TextDecoder().decode(bytes);`}
+  explanation="URLSearchParams preserva sinais de '=' internos ao valor e TextDecoder decodifica sequências UTF-8 multibyte sem risco de estouro de pilha."
+/>

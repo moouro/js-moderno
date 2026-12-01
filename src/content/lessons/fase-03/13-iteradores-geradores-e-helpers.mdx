@@ -1,0 +1,61 @@
+---
+title: "Iteradores, Geradores e Iterator Helpers"
+description: "Protocolo Symbol.iterator, funções geradoras (function*) e pipelines preguiçosos com .map(), .filter(), .take() e .toArray()."
+phase: 3
+phaseTitle: "Estruturas de Dados e Manipulação"
+order: 13
+slug: "iteradores-geradores-e-helpers"
+keywords: ["iterator", "generator", "function*", "yield", "Iterator helpers", "take", "drop", "toArray"]
+estimatedMinutes: 10
+baseline:
+  status: "newly"
+  year: 2025
+  label: "Iterator Helpers: Baseline 2025"
+---
+
+Um **iterável** é qualquer objeto que implementa o método `[Symbol.iterator]()`, retornando um **iterador** com o método `.next()` (`{ value, done }`). É esse protocolo que alimenta `for...of`, spread (`[...x]`) e desestruturação de arrays.
+
+## Geradores (`function*`)
+
+Funções geradoras produzem valores sob demanda usando `yield`. Cada chamada a `.next()` avança a execução apenas até o próximo `yield`, o que permite representar sequências grandes ou até infinitas sem alocar memória para todos os itens de uma vez.
+
+## Iterator Helpers (ES2025)
+
+<BaselineBadge status="newly" year={2025} label="Baseline 2025" />
+
+Antes do ES2025, métodos como `.map()` e `.filter()` só existiam em `Array`, obrigando você a converter iteradores em array antes de transformá-los. Agora os próprios iteradores possuem `.map()`, `.filter()`, `.take(n)`, `.drop(n)`, `.some()`, `.every()`, `.find()`, `.reduce()` e `.toArray()` — todos com **avaliação preguiçosa** (só processam os itens necessários).
+
+<JsRunner
+  title="Gerador infinito filtrado com Iterator Helpers"
+  code={`function* inteirosAPartirDe(inicio) {
+  let n = inicio;
+  while (true) {
+    yield n++;
+  }
+}
+
+// Avaliação preguiçosa: só gera até encontrar os 4 primeiros pares ao quadrado
+const resultado = inteirosAPartirDe(1)
+  .filter((n) => n % 2 === 0)
+  .map((n) => n * n)
+  .take(4)
+  .toArray();
+
+console.log("4 primeiros quadrados pares:", resultado);`}
+/>
+
+<CodeCompare
+  title="Processando coleções grandes ou geradores"
+  legacyLabel="Materializa tudo em Array antes"
+  modernLabel="Jeito Moderno (Iterator Helpers)"
+  legacyCode={`const primeiros = [...meuSet]
+  .filter((x) => x.ativo)
+  .map((x) => x.nome)
+  .slice(0, 5);`}
+  modernCode={`const primeiros = meuSet.values()
+  .filter((x) => x.ativo)
+  .map((x) => x.nome)
+  .take(5)
+  .toArray();`}
+  explanation="Com Iterator Helpers, a iteração para exatamente após coletar os 5 primeiros itens válidos, sem alocar arrays intermediários."
+/>

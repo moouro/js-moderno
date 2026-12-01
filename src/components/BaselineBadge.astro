@@ -1,0 +1,49 @@
+---
+export interface Props {
+  status: 'widely' | 'newly' | 'limited';
+  year?: number;
+  label?: string;
+}
+
+const { status, year, label } = Astro.props;
+
+const statusConfig = {
+  widely: {
+    title: 'Baseline: Amplamente disponível',
+    fallbackText: 'Amplamente disponível',
+    dotClass: 'bg-emerald-400',
+    wrapClass: 'border-[var(--success-border)] bg-[var(--success-bg)] text-[var(--success)]',
+    description: year
+      ? `Suportado nos principais navegadores desde ${year} (Baseline Widely available).`
+      : 'Suportado nos principais navegadores modernos há mais de 30 meses.',
+  },
+  newly: {
+    title: 'Baseline: Recém-disponível',
+    fallbackText: 'Recém-disponível',
+    dotClass: 'bg-sky-400',
+    wrapClass: 'border-[var(--info-border)] bg-[var(--info-bg)] text-[var(--info)]',
+    description: year
+      ? `Interoperável nos principais navegadores a partir de ${year} (Baseline Newly available).`
+      : 'Interoperável nas versões recentes de Chrome, Edge, Firefox e Safari.',
+  },
+  limited: {
+    title: 'Disponibilidade limitada',
+    fallbackText: 'Suporte parcial',
+    dotClass: 'bg-amber-400',
+    wrapClass: 'border-[var(--warn-border)] bg-[var(--warn-bg)] text-[var(--warn)]',
+    description:
+      'Recurso em adoção progressiva nos navegadores. Verifique suporte antes de usar sem fallback.',
+  },
+} as const;
+
+const cfg = statusConfig[status];
+const badgeLabel = label ?? (year ? `${cfg.fallbackText} (${year})` : cfg.fallbackText);
+---
+
+<span
+  class={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium tracking-tight ${cfg.wrapClass}`}
+  title={`${cfg.title} — ${cfg.description}`}
+>
+  <span class={`h-1.5 w-1.5 rounded-full ${cfg.dotClass}`} aria-hidden="true"></span>
+  <span>{badgeLabel}</span>
+</span>

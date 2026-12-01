@@ -1,0 +1,61 @@
+---
+title: "Laços e iteração"
+description: "Quando usar for, for...of, while e break/continue, e por que evitar for...in em arrays."
+phase: 1
+phaseTitle: "Fundamentos da Linguagem"
+order: 4
+slug: "lacos-e-iteracao"
+keywords: ["for", "for...of", "while", "break", "continue", "iteração"]
+estimatedMinutes: 7
+baseline:
+  status: "widely"
+  label: "Amplamente disponível"
+---
+
+Para percorrer listas, strings, `Set` ou `Map`, o laço `for...of` é a escolha mais direta em JavaScript moderno. Ele entrega cada elemento diretamente, sem exigir variáveis de índice manuais, e aceita `break` e `continue`.
+
+## Escolhendo o laço certo
+
+- `for...of`: percorre qualquer objeto iterável (arrays, strings, `Set`, `Map`, `NodeList`).
+- `for (let i = 0; i < n; i++)`: útil quando você precisa de controle numérico explícito de índice ou passo.
+- `while` / `do...while`: indicado quando a condição de parada depende de um evento ou cálculo que não tem tamanho conhecido de antemão.
+
+Evite `for...in` em arrays: ele percorre nomes de propriedades enumeráveis em formato de string (incluindo propriedades herdadas do protótipo), não garante ordem numérica e é mais lento.
+
+<JsRunner
+  title="Percorrendo iteráveis com for...of e entries()"
+  code={`const etapas = ["Analisar", "Implementar", "Validar"];
+
+for (const etapa of etapas) {
+  console.log("Etapa:", etapa);
+}
+
+// Precisa do índice junto? Use .entries()
+for (const [indice, etapa] of etapas.entries()) {
+  if (indice === 1) {
+    console.log(\`Pulando detalhe da etapa \${indice + 1}\`);
+    continue;
+  }
+  console.log(\`#\${indice + 1}: \${etapa}\`);
+}`}
+/>
+
+## Laços imperativos vs. métodos de array
+
+Use `for...of` quando precisar interromper o loop no meio com `break`, usar `await` em sequência ou evitar alocações intermediárias. Para transformar, filtrar ou agregar todos os itens de um array, os métodos `.map()`, `.filter()` e `.some()` comunicam a intenção com mais clareza.
+
+<CodeCompare
+  title="Iteração em arrays"
+  legacyLabel="Armadilha com for...in"
+  modernLabel="Jeito Moderno com for...of"
+  legacyCode={`const notas = [7, 8, 9];
+for (const i in notas) {
+  // i é string ("0", "1", "2"), não número
+  console.log(i + 1, notas[i]);
+}`}
+  modernCode={`const notas = [7, 8, 9];
+for (const [i, nota] of notas.entries()) {
+  console.log(i + 1, nota);
+}`}
+  explanation="for...in itera chaves enumeráveis (inclusive customizações no protótipo). for...of itera apenas os valores do protocolo iterável."
+/>

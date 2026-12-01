@@ -1,0 +1,65 @@
+---
+title: "Promises em profundidade"
+description: "Estados, encadeamento, combinadores (all, allSettled, race, any), Promise.withResolvers() e Promise.try()."
+phase: 5
+phaseTitle: "Assincronicidade, Event Loop e Rede"
+order: 19
+slug: "promises-em-profundidade"
+keywords: ["Promise", "Promise.all", "Promise.allSettled", "Promise.race", "Promise.any", "Promise.withResolvers", "Promise.try"]
+estimatedMinutes: 10
+baseline:
+  status: "newly"
+  year: 2025
+  label: "Promise.try: Baseline 2025"
+---
+
+Uma `Promise` representa o resultado futuro de uma operação assíncrona. Ela começa em estado `pending` e transiciona uma única vez para `fulfilled` (sucesso) ou `rejected` (falha).
+
+## Combinadores de Promises
+
+- `Promise.all(lista)`: resolve quando **todas** resolvem; rejeita assim que a primeira falhar.
+- `Promise.allSettled(lista)`: espera todas terminarem e devolve o status individual (`fulfilled` ou `rejected`) de cada uma. Ideal quando falhas parciais são toleráveis.
+- `Promise.race(lista)`: adota o resultado (sucesso ou erro) da primeira que finalizar.
+- `Promise.any(lista)`: resolve com a primeira que tiver **sucesso** (só rejeita com `AggregateError` se todas falharem).
+
+## `Promise.withResolvers()` (ES2024) e `Promise.try()` (ES2025)
+
+<BaselineBadge status="newly" year={2025} label="Promise.try(): Baseline 2025" />
+
+- `Promise.withResolvers()` cria `{ promise, resolve, reject }` sem precisar declarar variáveis mutáveis fora de `new Promise(...)`.
+- `Promise.try(fn)` encapsula uma função que pode lançar erro síncrono ou retornar uma Promise, unificando todo tratamento de erros na cadeia `.catch()` / `try/await`.
+
+<JsRunner
+  title="Promise.allSettled e Promise.withResolvers"
+  code={`const { promise: sinalPronto, resolve: liberar } = Promise.withResolvers();
+
+setTimeout(() => liberar("Sistema liberado"), 20);
+
+const tarefas = [
+  sinalPronto,
+  Promise.resolve("Perfil carregado"),
+  Promise.reject(new Error("Cache indisponível")),
+];
+
+const resultados = await Promise.allSettled(tarefas);
+for (const item of resultados) {
+  if (item.status === "fulfilled") {
+    console.log("OK:", item.value);
+  } else {
+    console.warn("Falha isolada:", item.reason.message);
+  }
+}`}
+/>
+
+<CodeCompare
+  title="Expondo resolve e reject para fora do executor"
+  legacyLabel="Variáveis mutáveis externas"
+  modernLabel="Jeito Moderno (Promise.withResolvers)"
+  legacyCode={`let resolve, reject;
+const promise = new Promise((res, rej) => {
+  resolve = res;
+  reject = rej;
+});`}
+  modernCode={`const { promise, resolve, reject } = Promise.withResolvers();`}
+  explanation="Promise.withResolvers() elimina variáveis temporárias mutáveis e deixa explícita a criação de um gatilho externo para a Promise."
+/>

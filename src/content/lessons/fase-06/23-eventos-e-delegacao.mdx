@@ -1,0 +1,64 @@
+---
+title: "Eventos e delegação"
+description: "addEventListener, bubbling, target vs. currentTarget, remoção com AbortController, new Event() e new CustomEvent()."
+phase: 6
+phaseTitle: "DOM, Eventos e Formulários"
+order: 23
+slug: "eventos-e-delegacao"
+keywords: ["addEventListener", "delegação", "bubbling", "closest", "AbortController", "CustomEvent"]
+estimatedMinutes: 10
+baseline:
+  status: "widely"
+  label: "Amplamente disponível"
+---
+
+Eventos sobem pela árvore DOM a partir do elemento clicado até `document` (**bubbling**). Em vez de registrar um listener em cada botão de uma lista dinâmica, você pode registrar um único listener no container pai e identificar o alvo com `event.target.closest(seletor)`.
+
+## `event.target` vs. `event.currentTarget`
+
+- `event.target`: o elemento exato que originou o evento (por exemplo, um `<span>` dentro de um `<button>`).
+- `event.currentTarget`: o elemento onde o `addEventListener` foi anexado.
+
+## Limpeza limpa com `AbortController`
+
+Passar `{ signal: controller.signal }` nas opções do `addEventListener` permite cancelar vários listeners diferentes de uma única vez chamando `controller.abort()`, sem precisar guardar referências das funções de callback para `removeEventListener`.
+
+<JsRunner
+  title="Delegação de eventos com closest() e CustomEvent"
+  html={`<div id="barra-acoes" style="display:flex;gap:8px;flex-wrap:wrap;">
+  <button type="button" data-acao="salvar">Salvar</button>
+  <button type="button" data-acao="exportar">Exportar</button>
+  <button type="button" data-acao="limpar">Limpar</button>
+</div>
+<p id="status-acao" style="margin:10px 0 0;font-size:13px;opacity:0.85;">Clique em um dos botões acima.</p>`}
+  code={`const barra = document.querySelector("#barra-acoes");
+const status = document.querySelector("#status-acao");
+
+barra.addEventListener("click", (event) => {
+  const botao = event.target.closest("button[data-acao]");
+  if (!botao) return;
+
+  const acao = botao.dataset.acao;
+  status.textContent = \`Última ação disparada: \${acao}\`;
+  console.log("Delegação capturou:", acao);
+});
+
+// Dispara um evento customizado para testar imediatamente
+barra.dispatchEvent(new CustomEvent("acao-pronta", { detail: { total: 3 } }));
+console.log("Clique nos botões da pré-visualização para testar.");`}
+/>
+
+<CodeCompare
+  title="Removendo listeners e criando eventos customizados"
+  legacyLabel="Legado (document.createEvent)"
+  modernLabel="Jeito Moderno (CustomEvent + AbortSignal)"
+  legacyCode={`const evt = document.createEvent("CustomEvent");
+evt.initCustomEvent("atualizado", true, false, { id: 1 });
+el.dispatchEvent(evt);`}
+  modernCode={`const controller = new AbortController();
+el.addEventListener("atualizado", (e) => console.log(e.detail), {
+  signal: controller.signal,
+});
+el.dispatchEvent(new CustomEvent("atualizado", { detail: { id: 1 }, bubbles: true }));`}
+  explanation="document.createEvent() e initCustomEvent() estão obsoletos. Use new Event() ou new CustomEvent() junto com AbortController para gerenciar ciclo de vida."
+/>

@@ -1,0 +1,70 @@
+---
+title: "this, call, apply e bind"
+description: "Regras de resolução de contexto em métodos, funções soltas, callbacks e o comportamento léxico das arrow functions."
+phase: 4
+phaseTitle: "Contexto, Classes e Módulos"
+order: 14
+slug: "this-call-apply-e-bind"
+keywords: ["this", "call", "apply", "bind", "contexto", "arrow function"]
+estimatedMinutes: 8
+baseline:
+  status: "widely"
+  label: "Amplamente disponível"
+---
+
+Em funções tradicionais, o valor de `this` não depende de onde a função foi escrita, mas de **como ela foi chamada** naquele instante.
+
+## As 4 regras práticas de `this`
+
+1. **Chamada como método (`obj.metodo()`):** `this` aponta para `obj` (o objeto antes do ponto).
+2. **Chamada avulsa (`fn()`):** em módulos ES e modo estrito, `this` é `undefined`.
+3. **Ligação explícita (`call`, `apply`, `bind`):** você define manualmente qual será o `this`.
+4. **Construtor (`new Classe()`):** `this` aponta para a nova instância criada.
+
+## Arrow functions têm `this` léxico
+
+Arrow functions não criam seu próprio `this`. Elas capturam o `this` do escopo onde foram definidas, sendo ideais para callbacks dentro de métodos ou classes (sem precisar do antigo `const self = this`).
+
+<JsRunner
+  title="Perda e preservação de contexto com bind e arrow functions"
+  code={`const cronometro = {
+  segundos: 42,
+  mostrar() {
+    console.log("Segundos:", this?.segundos);
+  },
+};
+
+cronometro.mostrar(); // 42
+
+// Ao extrair o método, o contexto é perdido
+const funcaoSolta = cronometro.mostrar;
+funcaoSolta(); // undefined
+
+// bind fixa o contexto para chamadas futuras
+const funcaoLigada = cronometro.mostrar.bind(cronometro);
+funcaoLigada(); // 42`}
+/>
+
+<CodeCompare
+  title="Callbacks preservando o this da instância"
+  legacyLabel="Legado (self = this)"
+  modernLabel="Jeito Moderno (arrow function)"
+  legacyCode={`const painel = {
+  titulo: "Status",
+  iniciar: function () {
+    var self = this;
+    setTimeout(function () {
+      console.log(self.titulo);
+    }, 50);
+  },
+};`}
+  modernCode={`const painel = {
+  titulo: "Status",
+  iniciar() {
+    setTimeout(() => {
+      console.log(this.titulo);
+    }, 50);
+  },
+};`}
+  explanation="A arrow function herda o this do método iniciar() no momento da criação, dispensando variáveis auxiliares ou .bind(this)."
+/>

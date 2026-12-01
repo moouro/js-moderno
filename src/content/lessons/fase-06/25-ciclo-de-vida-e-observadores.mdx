@@ -1,0 +1,67 @@
+---
+title: "Ciclo de vida da página e observadores"
+description: "DOMContentLoaded, requestAnimationFrame, IntersectionObserver para visibilidade e ResizeObserver para componentes responsivos."
+phase: 6
+phaseTitle: "DOM, Eventos e Formulários"
+order: 25
+slug: "ciclo-de-vida-e-observadores"
+keywords: ["DOMContentLoaded", "requestAnimationFrame", "IntersectionObserver", "ResizeObserver", "lazy loading"]
+estimatedMinutes: 9
+baseline:
+  status: "widely"
+  label: "Amplamente disponível"
+---
+
+Ouvir eventos globais de `scroll` e `resize` para calcular dimensões do DOM a cada pixel movimentado sobrecarrega a thread principal. Os observadores nativos do navegador resolvem esses casos de forma assíncrona e eficiente.
+
+## Ciclo de carregamento
+
+- `DOMContentLoaded`: dispara assim que o HTML foi analisado e a árvore DOM está pronta (sem esperar imagens e folhas de estilo externas). Com `<script type="module">`, o código já executa após o parsing do DOM por padrão.
+- `requestAnimationFrame(callback)`: agenda atualizações visuais sincronizadas com a taxa de atualização da tela (60Hz/120Hz).
+
+## `IntersectionObserver` e `ResizeObserver`
+
+- `IntersectionObserver`: detecta quando um elemento entra ou sai da área visível (`viewport` ou container), ideal para lazy loading e carregamento sob demanda.
+- `ResizeObserver`: notifica quando a largura ou altura de um elemento específico muda, sem precisar monitorar a janela inteira.
+
+<JsRunner
+  title="Medindo um elemento com ResizeObserver"
+  html={`<div id="caixa-observada" style="resize:horizontal;overflow:auto;min-width:140px;max-width:100%;width:220px;padding:10px;border:1px dashed currentColor;border-radius:8px;">
+  Caixa observada (arraste o canto direito)
+</div>`}
+  code={`const caixa = document.querySelector("#caixa-observada");
+
+const observer = new ResizeObserver((entries) => {
+  for (const entry of entries) {
+    const largura = Math.round(entry.contentRect.width);
+    console.log(\`Largura atual da caixa: \${largura}px\`);
+  }
+});
+
+observer.observe(caixa);
+
+// Simula uma mudança de largura para demonstrar a notificação
+setTimeout(() => {
+  caixa.style.width = "300px";
+}, 30);
+
+await new Promise((r) => setTimeout(r, 80));`}
+/>
+
+<CodeCompare
+  title="Detectando visibilidade na rolagem"
+  legacyLabel="Legado (listener de scroll + getBoundingClientRect)"
+  modernLabel="Jeito Moderno (IntersectionObserver)"
+  legacyCode={`window.addEventListener("scroll", () => {
+  const rect = card.getBoundingClientRect();
+  if (rect.top < window.innerHeight) { carregarImagem(); }
+});`}
+  modernCode={`const io = new IntersectionObserver((entries) => {
+  if (entries[0].isIntersecting) {
+    carregarImagem();
+    io.disconnect();
+  }
+});
+io.observe(card);`}
+  explanation="IntersectionObserver roda fora do caminho crítico de rolagem e não força recálculo síncrono de layout (forced reflow) a cada evento scroll."
+/>

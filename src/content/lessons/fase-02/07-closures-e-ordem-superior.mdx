@@ -1,0 +1,70 @@
+---
+title: "Closures e funções de ordem superior"
+description: "Como funções lembram do escopo léxico onde nasceram para criar estado privado, factories e composição."
+phase: 2
+phaseTitle: "Funções, Escopo e Erros"
+order: 7
+slug: "closures-e-ordem-superior"
+keywords: ["closure", "higher-order function", "factory", "estado privado", "callback"]
+estimatedMinutes: 9
+baseline:
+  status: "widely"
+  label: "Amplamente disponível"
+---
+
+Uma **closure** acontece quando uma função mantém acesso às variáveis do escopo externo onde foi criada, mesmo depois que a função externa já terminou de executar.
+
+Na prática, você usa closures toda vez que passa um callback para um evento, configura um timer ou escreve uma função fábrica (factory) com estado encapsulado.
+
+## Estado privado com factories
+
+Em vez de expor variáveis globais mutáveis, você pode retornar um objeto com métodos específicos que leem e atualizam uma variável interna inacessível de fora.
+
+<JsRunner
+  title="Contador encapsulado via closure"
+  code={`function criarContador(valorInicial = 0, passo = 1) {
+  let atual = valorInicial;
+
+  return {
+    incrementar() {
+      atual += passo;
+      return atual;
+    },
+    decrementar() {
+      atual -= passo;
+      return atual;
+    },
+    valor() {
+      return atual;
+    },
+  };
+}
+
+const contador = criarContador(10, 5);
+console.log(contador.incrementar()); // 15
+console.log(contador.incrementar()); // 20
+console.log(contador.decrementar()); // 15
+console.log("Acesso direto à variável interna:", contador.atual);`}
+/>
+
+## Funções de ordem superior
+
+Uma **função de ordem superior** recebe outra função como argumento (como `array.filter(fn)`) ou retorna uma nova função configurada. Isso permite reutilizar lógica sem duplicar estruturas de controle.
+
+<CodeCompare
+  title="Configurando comportamentos reutilizáveis"
+  legacyLabel="Duplicação manual"
+  modernLabel="Jeito Moderno (factory com closure)"
+  legacyCode={`function aplicarDesconto10(preco) {
+  return preco * 0.9;
+}
+function aplicarDesconto25(preco) {
+  return preco * 0.75;
+}`}
+  modernCode={`const criarDesconto = (percentual) => (preco) =>
+  Number((preco * (1 - percentual / 100)).toFixed(2));
+
+const desconto10 = criarDesconto(10);
+const desconto25 = criarDesconto(25);`}
+  explanation="A função interna preserva o parâmetro percentual na closure, evitando duplicar fórmulas idênticas."
+/>

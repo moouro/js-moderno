@@ -1,0 +1,75 @@
+---
+title: "Formulários, validação e acessibilidade"
+description: "FormData, Constraint Validation API, eventos input/change/submit, gerenciamento de foco e navegação por teclado."
+phase: 6
+phaseTitle: "DOM, Eventos e Formulários"
+order: 24
+slug: "formularios-e-validacao"
+keywords: ["formulários", "FormData", "validação", "checkValidity", "submit", "foco", "acessibilidade"]
+estimatedMinutes: 9
+baseline:
+  status: "widely"
+  label: "Amplamente disponível"
+---
+
+Formulários HTML já oferecem validação nativa, submissão por tecla `Enter` e semântica acessível gratuita. O JavaScript deve complementar esses recursos sem substituir controles nativos por `<div>` genéricos.
+
+## Lendo dados com `FormData`
+
+Ao escutar o evento `submit` no `<form>`, evite buscar cada campo manualmente por ID. `new FormData(form)` lê automaticamente todos os campos com atributo `name`, e `Object.fromEntries(formData)` converte rapidamente para um objeto simples (exceto campos múltiplos como checkboxes com mesmo nome, onde usamos `formData.getAll()`).
+
+## Constraint Validation API
+
+Use atributos HTML (`required`, `minlength`, `type="email"`, `pattern`) junto com `campo.validity`, `campo.setCustomValidity()` e `form.checkValidity()`. Para manter a interface acessível, associe mensagens de erro ao campo via `aria-describedby` e mova o foco para o primeiro campo inválido quando necessário.
+
+<JsRunner
+  title="Captura de submit e leitura com FormData"
+  html={`<form id="form-cadastro" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+  <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;">
+    Nome
+    <input name="nome" required minlength="2" value="Beatriz" />
+  </label>
+  <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;">
+    Trilha
+    <select name="trilha">
+      <option value="fundamentos">Fundamentos</option>
+      <option value="dom" selected>DOM e Web APIs</option>
+    </select>
+  </label>
+  <button type="submit" style="margin-top:16px;">Enviar</button>
+</form>
+<p id="saida-form" style="margin:8px 0 0;font-size:12px;opacity:0.85;"></p>`}
+  code={`const form = document.querySelector("#form-cadastro");
+const saida = document.querySelector("#saida-form");
+
+function processarFormulario() {
+  if (!form.checkValidity()) {
+    form.reportValidity();
+    return;
+  }
+  const dados = Object.fromEntries(new FormData(form));
+  saida.textContent = \`Enviado: \${dados.nome} — \${dados.trilha}\`;
+  console.log("Payload do FormData:", dados);
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  processarFormulario();
+});
+
+// Executa uma leitura inicial para demonstrar o FormData
+processarFormulario();`}
+/>
+
+<CodeCompare
+  title="Coleta de campos de formulário"
+  legacyLabel="Leitura manual campo a campo"
+  modernLabel="Jeito Moderno (FormData)"
+  legacyCode={`const dados = {
+  nome: document.querySelector("#nome").value,
+  email: document.querySelector("#email").value,
+  plano: document.querySelector("#plano").value,
+};`}
+  modernCode={`const dados = Object.fromEntries(new FormData(form));`}
+  explanation="FormData coleta todos os inputs, selects e textareas com atributo name de forma padronizada, incluindo arquivos em uploads."
+/>

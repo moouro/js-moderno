@@ -1,0 +1,76 @@
+---
+title: "Classes modernas"
+description: "class, extends, super, campos e métodos privados (#campo), membros static, getters/setters e composição."
+phase: 4
+phaseTitle: "Contexto, Classes e Módulos"
+order: 16
+slug: "classes-modernas"
+keywords: ["class", "extends", "super", "campos privados", "static", "getter", "setter"]
+estimatedMinutes: 10
+baseline:
+  status: "widely"
+  year: 2022
+  label: "Amplamente disponível (2022)"
+---
+
+A sintaxe `class` organiza construtores, métodos compartilhados no protótipo e encapsulamento real em uma estrutura limpa.
+
+## Campos e métodos privados (`#`)
+
+Antes do ES2022, programadores usavam o prefixo `_saldo` apenas como convenção visual, mas qualquer trecho externo conseguia alterar a propriedade. Com `#saldo`, o encapsulamento é garantido pelo próprio motor: tentar acessar `conta.#saldo` fora da classe gera `SyntaxError`.
+
+## Membros estáticos e herança
+
+- `static`: métodos ou propriedades ligados à classe em si (como fábricas alternativas `Usuario.criarConvidado()`), não às instâncias.
+- `extends` e `super`: permitem especializar classes existentes, sempre chamando `super(...)` antes de acessar `this` no construtor da subclasse.
+
+<JsRunner
+  title="Classe com estado privado (#) e método estático"
+  code={`class ContaBancaria {
+  #saldo = 0;
+  static moeda = "BRL";
+
+  constructor(titular, saldoInicial = 0) {
+    this.titular = titular;
+    if (saldoInicial > 0) this.#saldo = saldoInicial;
+  }
+
+  depositar(valor) {
+    if (valor <= 0) throw new RangeError("Depósito deve ser positivo.");
+    this.#saldo += valor;
+    return this.#saldo;
+  }
+
+  get saldo() {
+    return this.#saldo;
+  }
+
+  static formatar(valor) {
+    return new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: ContaBancaria.moeda,
+    }).format(valor);
+  }
+}
+
+const conta = new ContaBancaria("Rafael", 250);
+conta.depositar(150);
+console.log("Titular:", conta.titular);
+console.log("Saldo formatado:", ContaBancaria.formatar(conta.saldo));`}
+/>
+
+<CodeCompare
+  title="Encapsulamento de propriedades internas"
+  legacyLabel="Convenção frágil (_campo)"
+  modernLabel="Jeito Moderno (#campo privado)"
+  legacyCode={`function Cofre(segredo) {
+  this._segredo = segredo; // Acessível e mutável por fora
+}`}
+  modernCode={`class Cofre {
+  #segredo;
+  constructor(segredo) {
+    this.#segredo = segredo; // Inacessível fora da classe
+  }
+}`}
+  explanation="Campos privados (#) garantem isolamento real em tempo de execução e não aparecem em Object.keys() nem em JSON.stringify()."
+/>

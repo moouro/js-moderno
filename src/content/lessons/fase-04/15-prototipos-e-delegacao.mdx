@@ -1,0 +1,56 @@
+---
+title: "Protótipos e delegação"
+description: "Cadeia de protótipos, Object.create(), Object.getPrototypeOf() e como a busca de propriedades funciona sob o capô."
+phase: 4
+phaseTitle: "Contexto, Classes e Módulos"
+order: 15
+slug: "prototipos-e-delegacao"
+keywords: ["prototype", "Object.create", "Object.getPrototypeOf", "herança prototipal", "delegação"]
+estimatedMinutes: 8
+baseline:
+  status: "widely"
+  label: "Amplamente disponível"
+---
+
+Mesmo usando sintaxe de `class`, o modelo de objetos do JavaScript continua baseado em **protótipos**: cada objeto pode ter uma referência interna (`[[Prototype]]`) para outro objeto ao qual delega buscas de propriedades não encontradas em si mesmo.
+
+## Como a cadeia de protótipos funciona
+
+Quando você lê `obj.metodo()`, o motor verifica primeiro se `metodo` existe diretamente em `obj`. Se não encontrar, sobe para `Object.getPrototypeOf(obj)`, depois para o protótipo seguinte, até chegar a `Object.prototype` e, por fim, `null`.
+
+Para criar um objeto herdando diretamente de outro, use `Object.create(prototipo)`. Para inspecionar o protótipo em tempo de execução, use `Object.getPrototypeOf(obj)`.
+
+<JsRunner
+  title="Delegação com Object.create e inspeção de protótipo"
+  code={`const veiculoBase = {
+  descrever() {
+    return \`\${this.marca} (\${this.rodas} rodas)\`;
+  },
+};
+
+const bicicleta = Object.create(veiculoBase);
+bicicleta.marca = "Caloi";
+bicicleta.rodas = 2;
+
+console.log(bicicleta.descrever());
+console.log("Propriedade própria 'marca':", Object.hasOwn(bicicleta, "marca"));
+console.log("Propriedade própria 'descrever':", Object.hasOwn(bicicleta, "descrever"));
+console.log("Protótipo é veiculoBase:", Object.getPrototypeOf(bicicleta) === veiculoBase);`}
+/>
+
+## Evite `__proto__` e mutação de protótipos
+
+A propriedade `__proto__` foi mantida por legado de navegadores. Além disso, modificar o protótipo de objetos nativos (`Array.prototype.meuMetodo = ...`) pode quebrar bibliotecas e conflitar com novos recursos da linguagem.
+
+<CodeCompare
+  title="Leitura e criação de protótipos"
+  legacyLabel="Legado (__proto__)"
+  modernLabel="Jeito Moderno (Object.create / getPrototypeOf)"
+  legacyCode={`const filho = { nome: "Ana" };
+filho.__proto__ = pai;
+console.log(filho.__proto__);`}
+  modernCode={`const filho = Object.create(pai);
+filho.nome = "Ana";
+console.log(Object.getPrototypeOf(filho));`}
+  explanation="Object.create() define o protótipo no momento da alocação sem mutar objetos já otimizados pelo motor JS."
+/>

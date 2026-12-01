@@ -1,0 +1,62 @@
+---
+title: "Event Loop na prática"
+description: "Call Stack, Web APIs, fila de Microtasks vs. Macrotasks e como manter a thread principal responsiva."
+phase: 5
+phaseTitle: "Assincronicidade, Event Loop e Rede"
+order: 18
+slug: "event-loop-na-pratica"
+keywords: ["event loop", "call stack", "microtask", "macrotask", "queueMicrotask", "setTimeout"]
+estimatedMinutes: 9
+baseline:
+  status: "widely"
+  label: "Amplamente disponível"
+---
+
+O JavaScript executa código em uma única thread principal por vez. Para não travar a interface durante timers, leituras de rede ou eventos do usuário, o navegador coordena a execução por meio do **Event Loop**.
+
+## Ordem de prioridade na execução
+
+1. **Call Stack (código síncrono):** tudo que está no fluxo atual roda até esvaziar a pilha.
+2. **Fila de Microtasks:** callbacks de `Promise.then()`, `queueMicrotask()` e `MutationObserver`. Todas as microtasks pendentes rodam **imediatamente** após a pilha síncrona esvaziar, antes de qualquer pintura da tela ou timer.
+3. **Fila de Tasks (Macrotasks):** `setTimeout`, `setInterval`, eventos de UI e callbacks de I/O. Roda uma tarefa por ciclo do Event Loop.
+
+Por isso, um `setTimeout(fn, 0)` nunca executa antes de uma Promise já resolvida.
+
+<JsRunner
+  title="Ordem real: síncrono → microtasks → macrotask"
+  code={`console.log("1. Síncrono inicial");
+
+setTimeout(() => {
+  console.log("4. Macrotask (setTimeout 0ms)");
+}, 0);
+
+Promise.resolve().then(() => {
+  console.log("3. Microtask (Promise.then)");
+});
+
+queueMicrotask(() => {
+  console.log("3b. Microtask (queueMicrotask)");
+});
+
+console.log("2. Síncrono final");
+
+// Aguarda a macrotask para exibir todas as linhas no console
+await new Promise((resolve) => setTimeout(resolve, 30));`}
+/>
+
+## Evitando bloqueios na thread principal
+
+Laços pesados síncronos impedem o navegador de responder a cliques e renderizar frames (causando quedas de INP). Quando precisar processar lotes grandes sem Web Workers, quebre o trabalho em pedaços menores cedendo controle ao navegador entre lotes.
+
+<CodeCompare
+  title="Agendando uma microtask sem Promise artificial"
+  legacyLabel="Gambiarra antiga"
+  modernLabel="Jeito Moderno (queueMicrotask)"
+  legacyCode={`Promise.resolve().then(() => {
+  atualizarEstado();
+});`}
+  modernCode={`queueMicrotask(() => {
+  atualizarEstado();
+});`}
+  explanation="queueMicrotask() comunica diretamente a intenção de rodar após a pilha síncrona atual, sem alocar uma Promise descartável."
+/>

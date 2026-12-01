@@ -1,0 +1,14 @@
+---
+import JsRunner from './JsRunner';
+
+export interface Props {
+  code: string;
+  title?: string;
+  html?: string;
+  autoRun?: boolean;
+}
+
+const props = Astro.props;
+---
+
+<JsRunner client:visible {...props} />

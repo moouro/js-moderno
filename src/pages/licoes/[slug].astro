@@ -1,0 +1,91 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SidebarAccordion from '../../components/SidebarAccordion';
+import LessonFooterNav from '../../components/LessonFooterNav';
+import BaselineBadge from '../../components/BaselineBadge.astro';
+import CodeCompare from '../../components/CodeCompare.astro';
+import JsRunnerBox from '../../components/JsRunnerBox.astro';
+import { getAdjacentLessons, getOrderedLessons, groupLessonsByPhase } from '../../lib/curriculum';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('lessons');
+  return entries.map((entry) => ({
+    params: { slug: entry.data.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const allLessons = await getOrderedLessons();
+const phases = groupLessonsByPhase(allLessons);
+const { previous, next } = getAdjacentLessons(allLessons, entry.data.slug);
+---
+
+<BaseLayout
+  title={`${entry.data.order}. ${entry.data.title}`}
+  description={entry.data.description}
+  showSidebarToggle={true}
+>
+  <div class="mx-auto flex max-w-6xl gap-8 px-4 sm:px-6 py-8">
+    <SidebarAccordion
+      client:load
+      phases={phases}
+      currentSlug={entry.data.slug}
+      currentPhase={entry.data.phase}
+    />
+
+    <main class="min-w-0 flex-1">
+      <div class="max-w-[68ch]">
+        <div class="mb-6 space-y-3 border-b border-[var(--border)] pb-6">
+          <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+            <span class="rounded bg-[var(--accent-bg)] px-2 py-0.5 font-semibold text-[var(--accent-text)]">
+              Fase {entry.data.phase} · {entry.data.phaseTitle}
+            </span>
+            <span class="tabular-nums text-[var(--text-subtle)]">
+              Módulo {entry.data.order} de {allLessons.length}
+            </span>
+            <span class="text-[var(--text-subtle)]">•</span>
+            <span class="tabular-nums text-[var(--text-subtle)]">
+              {entry.data.estimatedMinutes} min
+            </span>
+            {entry.data.baseline && (
+              <BaselineBadge
+                status={entry.data.baseline.status}
+                year={entry.data.baseline.year}
+                label={entry.data.baseline.label}
+              />
+            )}
+          </div>
+
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)] leading-tight">
+            {entry.data.title}
+          </h1>
+
+          <p class="text-base text-[var(--text-muted)] leading-relaxed">
+            {entry.data.description}
+          </p>
+        </div>
+
+        <article class="lesson-prose">
+          <Content
+            components={{
+              JsRunner: JsRunnerBox,
+              CodeCompare,
+              BaselineBadge,
+            }}
+          />
+        </article>
+
+        <LessonFooterNav
+          client:load
+          currentSlug={entry.data.slug}
+          previous={previous}
+          next={next}
+        />
+      </div>
+    </main>
+  </div>
+</BaseLayout>

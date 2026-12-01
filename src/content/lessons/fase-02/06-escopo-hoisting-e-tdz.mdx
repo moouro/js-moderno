@@ -1,0 +1,60 @@
+---
+title: "Escopo léxico, Hoisting e Temporal Dead Zone"
+description: "Escopo de bloco, cadeia de escopos, pilha de chamadas e como let/const eliminam bugs silenciosos de var."
+phase: 2
+phaseTitle: "Funções, Escopo e Erros"
+order: 6
+slug: "escopo-hoisting-e-tdz"
+keywords: ["escopo", "hoisting", "TDZ", "Temporal Dead Zone", "bloco", "var"]
+estimatedMinutes: 8
+baseline:
+  status: "widely"
+  label: "Amplamente disponível"
+---
+
+O **escopo** determina onde uma variável é visível. Em JavaScript, o escopo é **léxico**: ele depende de onde a função ou bloco foi escrito no código-fonte, não de onde foi chamado.
+
+## Escopo de bloco e Temporal Dead Zone (TDZ)
+
+Blocos delimitados por `{ ... }` (como `if`, `for` e blocos avulsos) isolam variáveis declaradas com `let` e `const`.
+
+Embora `let` e `const` também passem pela fase de criação do escopo antes da execução, eles permanecem na **Temporal Dead Zone (TDZ)** até a linha onde foram inicializados. Acessar uma variável na TDZ dispara `ReferenceError`, em vez de devolver `undefined` silenciosamente como fazia `var`.
+
+<JsRunner
+  title="Escopo de bloco e comportamento da TDZ"
+  code={`const nivel = "externo";
+
+if (true) {
+  const nivel = "bloco";
+  console.log("Dentro do bloco:", nivel);
+}
+
+console.log("Fora do bloco:", nivel);
+
+// Testando a TDZ em segurança com try/catch
+try {
+  console.log(antesDaDeclaracao);
+  let antesDaDeclaracao = 10;
+} catch (erro) {
+  console.error("Capturado:", erro.name, "-", erro.message);
+}`}
+/>
+
+## Hoisting de funções
+
+Declarações de função (`function calcular() {}`) são içadas por inteiro para o topo do escopo, permitindo chamá-las antes da linha onde aparecem. Expressões atribuídas a `const` seguem a regra da TDZ e só podem ser chamadas após a definição.
+
+<CodeCompare
+  title="Vazamento de escopo em laços"
+  legacyLabel="Armadilha com var"
+  modernLabel="Jeito Moderno com let"
+  legacyCode={`for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 10);
+}
+// Imprime 3, 3, 3 (i é único para toda a função)`}
+  modernCode={`for (let i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 10);
+}
+// Imprime 0, 1, 2 (cada iteração recebe seu próprio i)`}
+  explanation="var tem escopo de função e é compartilhado entre todas as iterações do laço. let cria uma ligação nova por iteração."
+/>

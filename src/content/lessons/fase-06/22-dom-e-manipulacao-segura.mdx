@@ -1,0 +1,72 @@
+---
+title: "Árvore DOM e manipulação segura"
+description: "querySelector, textContent vs. innerHTML, dataset, classList, DocumentFragment, template e limpeza atômica com replaceChildren()."
+phase: 6
+phaseTitle: "DOM, Eventos e Formulários"
+order: 22
+slug: "dom-e-manipulacao-segura"
+keywords: ["DOM", "querySelector", "textContent", "replaceChildren", "classList", "dataset", "template", "XSS"]
+estimatedMinutes: 10
+baseline:
+  status: "widely"
+  label: "Amplamente disponível"
+---
+
+O **DOM (Document Object Model)** representa o HTML carregado como uma árvore de nós que o JavaScript pode consultar e atualizar dinamicamente.
+
+## Seleção e leitura segura
+
+Use `document.querySelector(seletor)` para o primeiro elemento correspondente e `document.querySelectorAll(seletor)` para obter uma `NodeList` estática (que possui `.forEach()` e funciona direto com `for...of` ou spread `[...lista]`).
+
+Ao inserir texto vindo de usuários ou APIs, use sempre `elemento.textContent` em vez de `innerHTML`. `textContent` trata o valor literalmente como texto e bloqueia injeção de scripts (XSS).
+
+## Limpeza e troca atômica com `replaceChildren()`
+
+Para limpar um container ou trocar todos os seus filhos de uma vez, chame `container.replaceChildren(...novosNos)` (ou `container.replaceChildren()` sem argumentos para esvaziar).
+
+Diferente de `container.innerHTML = ''`, `replaceChildren()` não invoca o parser HTML, respeita Trusted Types e agrupa todas as alterações em uma única operação no DOM.
+
+<JsRunner
+  title="Manipulação segura de DOM com replaceChildren()"
+  html={`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+  <strong id="titulo-lista">Módulos pendentes</strong>
+  <span id="contador" style="font-size:12px;opacity:0.8;"></span>
+</div>
+<ul id="lista-modulos">
+  <li>Item antigo que será substituído</li>
+</ul>`}
+  code={`const lista = document.querySelector("#lista-modulos");
+const contador = document.querySelector("#contador");
+
+const itens = ["DOM Seguro", "Delegação de Eventos", "Fetch API"];
+
+const elementos = itens.map((nome, indice) => {
+  const li = document.createElement("li");
+  li.dataset.indice = String(indice + 1);
+  li.textContent = \`\${indice + 1}. \${nome}\`;
+  return li;
+});
+
+// Substitui todos os filhos em uma única operação atômica
+lista.replaceChildren(...elementos);
+contador.textContent = \`\${elementos.length} itens\`;
+
+console.log("Lista atualizada com", lista.children.length, "filhos.");`}
+/>
+
+<CodeCompare
+  title="Substituição de conteúdo e prevenção de XSS"
+  legacyLabel="Armadilha (innerHTML)"
+  modernLabel="Jeito Moderno (createElement + replaceChildren)"
+  legacyCode={`lista.innerHTML = "";
+nomes.forEach((nome) => {
+  lista.innerHTML += \`<li>\${nome}</li>\`; // Risco de XSS + re-parsing
+});`}
+  modernCode={`const nos = nomes.map((nome) => {
+  const li = document.createElement("li");
+  li.textContent = nome;
+  return li;
+});
+lista.replaceChildren(...nos);`}
+  explanation="replaceChildren() evita re-parsear HTML a cada iteração do loop e textContent neutraliza qualquer tag maliciosa no texto."
+/>
