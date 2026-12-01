@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SidebarAccordion from '../../components/SidebarAccordion';
 import LessonFooterNav from '../../components/LessonFooterNav';
+import LessonRightRail from '../../components/LessonRightRail.astro';
 import BaselineBadge from '../../components/BaselineBadge.astro';
 import CodeCompare from '../../components/CodeCompare.astro';
 import JsRunnerBox from '../../components/JsRunnerBox.astro';
@@ -17,7 +18,7 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 
 const allLessons = await getOrderedLessons();
 const phases = groupLessonsByPhase(allLessons);
@@ -29,7 +30,7 @@ const { previous, next } = getAdjacentLessons(allLessons, entry.data.slug);
   description={entry.data.description}
   showSidebarToggle={true}
 >
-  <div class="mx-auto flex max-w-6xl gap-8 px-4 sm:px-6 py-8">
+  <div class="mx-auto flex max-w-[82rem] gap-8 lg:gap-10 px-4 sm:px-6 py-8 sm:py-10">
     <SidebarAccordion
       client:load
       phases={phases}
@@ -38,17 +39,18 @@ const { previous, next } = getAdjacentLessons(allLessons, entry.data.slug);
     />
 
     <main class="min-w-0 flex-1">
-      <div class="max-w-[68ch]">
-        <div class="mb-6 space-y-3 border-b border-[var(--border)] pb-6">
+      <div class="mx-auto max-w-[66ch]">
+        <header class="mb-8 space-y-3 border-b border-[var(--border)] pb-6">
           <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
-            <span class="rounded bg-[var(--accent-bg)] px-2 py-0.5 font-semibold text-[var(--accent-text)]">
+            <span class="font-mono text-[11px] font-medium text-[var(--accent-text)]">
               Fase {entry.data.phase} · {entry.data.phaseTitle}
             </span>
-            <span class="tabular-nums text-[var(--text-subtle)]">
-              Módulo {entry.data.order} de {allLessons.length}
+            <span class="text-[var(--text-subtle)]">/</span>
+            <span class="font-mono text-[11px] tabular-nums text-[var(--text-subtle)]">
+              {String(entry.data.order).padStart(2, '0')} de {allLessons.length}
             </span>
-            <span class="text-[var(--text-subtle)]">•</span>
-            <span class="tabular-nums text-[var(--text-subtle)]">
+            <span class="text-[var(--text-subtle)]">·</span>
+            <span class="text-[11px] tabular-nums text-[var(--text-subtle)]">
               {entry.data.estimatedMinutes} min
             </span>
             {entry.data.baseline && (
@@ -60,14 +62,14 @@ const { previous, next } = getAdjacentLessons(allLessons, entry.data.slug);
             )}
           </div>
 
-          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)] leading-tight">
+          <h1 class="text-2xl sm:text-[2rem] font-semibold tracking-[-0.03em] text-[var(--text)] leading-tight">
             {entry.data.title}
           </h1>
 
-          <p class="text-base text-[var(--text-muted)] leading-relaxed">
+          <p class="text-[15px] sm:text-base text-[var(--text-muted)] leading-relaxed">
             {entry.data.description}
           </p>
-        </div>
+        </header>
 
         <article class="lesson-prose">
           <Content
@@ -87,5 +89,15 @@ const { previous, next } = getAdjacentLessons(allLessons, entry.data.slug);
         />
       </div>
     </main>
+
+    <LessonRightRail
+      headings={headings}
+      order={entry.data.order}
+      totalLessons={allLessons.length}
+      phase={entry.data.phase}
+      phaseTitle={entry.data.phaseTitle}
+      estimatedMinutes={entry.data.estimatedMinutes}
+      next={next}
+    />
   </div>
 </BaseLayout>

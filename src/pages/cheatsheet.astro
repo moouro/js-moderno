@@ -5,37 +5,37 @@ import BaselineBadge from '../components/BaselineBadge.astro';
 
 <BaseLayout
   title="Cheatsheet — JS Moderno"
-  description="Guia rápido de consulta para operadores, métodos modernos de Array/Object/Set/Map, Fetch + AbortSignal, DOM seguro e recursos ES2023–ES2026."
+  description="Consulta rápida de operadores, métodos não-mutáveis de Array, Object, Set/Map, Fetch + AbortSignal, DOM seguro e Baseline ES2023–ES2026."
 >
-  <main class="mx-auto max-w-5xl px-4 sm:px-6 py-10 space-y-10">
+  <main class="mx-auto max-w-5xl px-4 sm:px-6 py-10 sm:py-12 space-y-10">
     <header class="space-y-3 border-b border-[var(--border)] pb-6">
       <div class="flex flex-wrap items-center gap-2">
-        <span class="rounded bg-[var(--accent-bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-text)]">
-          Referência Rápida
+        <span class="font-mono text-[11px] font-medium text-[var(--accent-text)]">
+          /cheatsheet
         </span>
         <BaselineBadge status="widely" label="ES2023–ES2026" />
       </div>
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)]">
+      <h1 class="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[var(--text)]">
         Cheatsheet de JavaScript Moderno
       </h1>
-      <p class="max-w-2xl text-sm sm:text-base text-[var(--text-muted)]">
-        Consulta direta de sintaxe, métodos não-mutáveis, assincronicidade, DOM seguro e recursos recentes do Web Platform Baseline.
+      <p class="max-w-2xl text-sm sm:text-[15px] text-[var(--text-muted)]">
+        Consulta direta de sintaxe, métodos não-mutáveis, Fetch com cancelamento, DOM seguro e compatibilidade Baseline.
       </p>
 
-      <nav aria-label="Seções do cheatsheet" class="flex flex-wrap gap-2 pt-2">
-        <a href="#variaveis-operadores" class="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--text-muted)] hover:text-[var(--text)]">Operadores</a>
-        <a href="#arrays" class="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--text-muted)] hover:text-[var(--text)]">Arrays</a>
-        <a href="#objetos-colecoes" class="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--text-muted)] hover:text-[var(--text)]">Objetos & Set/Map</a>
-        <a href="#async-fetch" class="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--text-muted)] hover:text-[var(--text)]">Promises & Fetch</a>
-        <a href="#dom-eventos" class="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--text-muted)] hover:text-[var(--text)]">DOM & Eventos</a>
-        <a href="#baseline-es" class="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--text-muted)] hover:text-[var(--text)]">Baseline ES2023–2026</a>
+      <nav aria-label="Seções do cheatsheet" class="flex flex-wrap gap-1.5 pt-2">
+        <a href="#variaveis-operadores" class="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] transition-colors">Operadores</a>
+        <a href="#arrays" class="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] transition-colors">Arrays</a>
+        <a href="#objetos-colecoes" class="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] transition-colors">Objetos & Set/Map</a>
+        <a href="#async-fetch" class="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] transition-colors">Promises & Fetch</a>
+        <a href="#dom-eventos" class="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] transition-colors">DOM & Eventos</a>
+        <a href="#baseline-es" class="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] transition-colors">Baseline ES2023–2026</a>
       </nav>
     </header>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <section id="variaveis-operadores" class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 scroll-mt-20">
-        <h2 class="text-base font-semibold text-[var(--text)]">Variáveis e Operadores Essenciais</h2>
-        <pre class="m-0 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--code-bg)] p-3.5 text-xs leading-6 text-[var(--text)]"><code>{`const limite = 10;          // referência fixa (padrão)
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <section id="variaveis-operadores" class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 scroll-mt-20" style="box-shadow: var(--shadow-showcase);">
+        <h2 class="text-sm font-semibold text-[var(--text)]">Variáveis e Operadores Essenciais</h2>
+        <pre class="m-0 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--code-bg)] p-3.5 text-xs leading-6 text-[var(--text)]"><code>{`const limite = 10;          // referência fixa (padrão)
 let tentativas = 0;         // reatribuição explícita
 
 // Nullish coalescing (só trata null e undefined)
@@ -51,12 +51,12 @@ const cidade = usuario?.endereco?.cidade ?? 'N/D';
 if (valor === 0) { /* ... */ }`}</code></pre>
       </section>
 
-      <section id="arrays" class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 scroll-mt-20">
+      <section id="arrays" class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 scroll-mt-20" style="box-shadow: var(--shadow-showcase);">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-base font-semibold text-[var(--text)]">Arrays Não-Mutáveis</h2>
+          <h2 class="text-sm font-semibold text-[var(--text)]">Arrays Não-Mutáveis</h2>
           <BaselineBadge status="widely" year={2023} />
         </div>
-        <pre class="m-0 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--code-bg)] p-3.5 text-xs leading-6 text-[var(--text)]"><code>{`const nums = [3, 1, 4, 2];
+        <pre class="m-0 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--code-bg)] p-3.5 text-xs leading-6 text-[var(--text)]"><code>{`const nums = [3, 1, 4, 2];
 
 const ordenados = nums.toSorted((a, b) => a - b);
 const invertidos = nums.toReversed();
@@ -72,12 +72,12 @@ const porParidade = Object.groupBy(nums, (n) =>
 );`}</code></pre>
       </section>
 
-      <section id="objetos-colecoes" class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 scroll-mt-20">
+      <section id="objetos-colecoes" class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 scroll-mt-20" style="box-shadow: var(--shadow-showcase);">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-base font-semibold text-[var(--text)]">Objetos, structuredClone e Set</h2>
+          <h2 class="text-sm font-semibold text-[var(--text)]">Objetos, structuredClone e Set</h2>
           <BaselineBadge status="newly" year={2024} />
         </div>
-        <pre class="m-0 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--code-bg)] p-3.5 text-xs leading-6 text-[var(--text)]"><code>{`// Verificação segura de propriedade própria
+        <pre class="m-0 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--code-bg)] p-3.5 text-xs leading-6 text-[var(--text)]"><code>{`// Verificação segura de propriedade própria
 Object.hasOwn(obj, 'chave');
 
 // Cópia profunda nativa (preserva Map, Set, Date, ciclos)
@@ -92,12 +92,12 @@ a.intersection(b);  // Set {'ts'}
 a.difference(b);    // Set {'js', 'css'}`}</code></pre>
       </section>
 
-      <section id="async-fetch" class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 scroll-mt-20">
+      <section id="async-fetch" class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 scroll-mt-20" style="box-shadow: var(--shadow-showcase);">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-base font-semibold text-[var(--text)]">Fetch API, Timeout e Cancelamento</h2>
+          <h2 class="text-sm font-semibold text-[var(--text)]">Fetch API, Timeout e Cancelamento</h2>
           <BaselineBadge status="widely" year={2024} />
         </div>
-        <pre class="m-0 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--code-bg)] p-3.5 text-xs leading-6 text-[var(--text)]"><code>{`async function carregarDados(url, signalUsuario) {
+        <pre class="m-0 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--code-bg)] p-3.5 text-xs leading-6 text-[var(--text)]"><code>{`async function carregarDados(url, signalUsuario) {
   const signal = signalUsuario
     ? AbortSignal.any([signalUsuario, AbortSignal.timeout(5000)])
     : AbortSignal.timeout(5000);
@@ -109,16 +109,16 @@ a.difference(b);    // Set {'js', 'css'}`}</code></pre>
   return res.json();
 }
 
-// Promises externas sem gambiarra
+// Promises externas sem variáveis temporárias
 const { promise, resolve, reject } = Promise.withResolvers();`}</code></pre>
       </section>
 
-      <section id="dom-eventos" class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 scroll-mt-20">
+      <section id="dom-eventos" class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 scroll-mt-20" style="box-shadow: var(--shadow-showcase);">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-base font-semibold text-[var(--text)]">DOM Seguro e Eventos</h2>
+          <h2 class="text-sm font-semibold text-[var(--text)]">DOM Seguro e Eventos</h2>
           <BaselineBadge status="widely" />
         </div>
-        <pre class="m-0 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--code-bg)] p-3.5 text-xs leading-6 text-[var(--text)]"><code>{`// Limpeza e troca atômica de filhos (evita innerHTML = '')
+        <pre class="m-0 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--code-bg)] p-3.5 text-xs leading-6 text-[var(--text)]"><code>{`// Limpeza e troca atômica de filhos (evita innerHTML = '')
 lista.replaceChildren(...novosItens);
 
 // Delegação de eventos com limpeza via AbortController
@@ -133,9 +133,9 @@ lista.addEventListener('click', (e) => {
 controller.abort();`}</code></pre>
       </section>
 
-      <section class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
-        <h2 class="text-base font-semibold text-[var(--text)]">URLs, TextEncoder e Web Crypto</h2>
-        <pre class="m-0 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--code-bg)] p-3.5 text-xs leading-6 text-[var(--text)]"><code>{`const url = new URL('https://exemplo.dev/busca?q=js');
+      <section class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3" style="box-shadow: var(--shadow-showcase);">
+        <h2 class="text-sm font-semibold text-[var(--text)]">URLs, TextEncoder e Web Crypto</h2>
+        <pre class="m-0 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--code-bg)] p-3.5 text-xs leading-6 text-[var(--text)]"><code>{`const url = new URL('https://exemplo.dev/busca?q=js');
 url.searchParams.set('pagina', '2');
 
 const bytes = new TextEncoder().encode('Olá, JS');
@@ -145,66 +145,66 @@ const id = crypto.randomUUID();`}</code></pre>
       </section>
     </div>
 
-    <section id="baseline-es" class="rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden scroll-mt-20">
-      <header class="border-b border-[var(--border)] bg-[var(--surface-elevated)] px-5 py-3">
-        <h2 class="text-base font-semibold text-[var(--text)]">Recursos ECMAScript Recentes (ES2023–ES2026)</h2>
+    <section id="baseline-es" class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden scroll-mt-20" style="box-shadow: var(--shadow-showcase);">
+      <header class="border-b border-[var(--border)] bg-[var(--surface-subtle)] px-5 py-3">
+        <h2 class="text-sm font-semibold text-[var(--text)]">Recursos ECMAScript Recentes (ES2023–ES2026)</h2>
       </header>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm">
           <thead>
-            <tr class="border-b border-[var(--border)] text-xs uppercase tracking-wider text-[var(--text-subtle)]">
-              <th class="px-5 py-3 font-semibold">Recurso</th>
-              <th class="px-5 py-3 font-semibold">Edição</th>
-              <th class="px-5 py-3 font-semibold">Uso principal</th>
-              <th class="px-5 py-3 font-semibold">Baseline</th>
+            <tr class="border-b border-[var(--border)] font-mono text-[11px] uppercase tracking-wider text-[var(--text-subtle)]">
+              <th class="px-5 py-3 font-medium">Recurso</th>
+              <th class="px-5 py-3 font-medium">Edição</th>
+              <th class="px-5 py-3 font-medium">Uso principal</th>
+              <th class="px-5 py-3 font-medium">Baseline</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-[var(--border)] text-[var(--text-muted)]">
             <tr>
               <td class="px-5 py-3 font-mono text-xs text-[var(--text)]">toSorted / toReversed / toSpliced / with</td>
-              <td class="px-5 py-3">ES2023</td>
+              <td class="px-5 py-3 font-mono text-xs">ES2023</td>
               <td class="px-5 py-3">Transformar arrays sem mutar o original</td>
               <td class="px-5 py-3"><BaselineBadge status="widely" year={2023} /></td>
             </tr>
             <tr>
               <td class="px-5 py-3 font-mono text-xs text-[var(--text)]">findLast / findLastIndex</td>
-              <td class="px-5 py-3">ES2023</td>
+              <td class="px-5 py-3 font-mono text-xs">ES2023</td>
               <td class="px-5 py-3">Buscar do fim para o início sem inverter cópia</td>
               <td class="px-5 py-3"><BaselineBadge status="widely" year={2023} /></td>
             </tr>
             <tr>
               <td class="px-5 py-3 font-mono text-xs text-[var(--text)]">Object.groupBy / Map.groupBy</td>
-              <td class="px-5 py-3">ES2024</td>
+              <td class="px-5 py-3 font-mono text-xs">ES2024</td>
               <td class="px-5 py-3">Agrupar iteráveis por chave em uma linha</td>
               <td class="px-5 py-3"><BaselineBadge status="newly" year={2024} /></td>
             </tr>
             <tr>
               <td class="px-5 py-3 font-mono text-xs text-[var(--text)]">Promise.withResolvers()</td>
-              <td class="px-5 py-3">ES2024</td>
+              <td class="px-5 py-3 font-mono text-xs">ES2024</td>
               <td class="px-5 py-3">Expor resolve/reject fora do executor</td>
               <td class="px-5 py-3"><BaselineBadge status="newly" year={2024} /></td>
             </tr>
             <tr>
               <td class="px-5 py-3 font-mono text-xs text-[var(--text)]">Set: union / intersection / difference</td>
-              <td class="px-5 py-3">ES2025</td>
+              <td class="px-5 py-3 font-mono text-xs">ES2025</td>
               <td class="px-5 py-3">Operações nativas de teoria de conjuntos</td>
               <td class="px-5 py-3"><BaselineBadge status="newly" year={2024} /></td>
             </tr>
             <tr>
               <td class="px-5 py-3 font-mono text-xs text-[var(--text)]">Iterator helpers (.map, .filter, .take)</td>
-              <td class="px-5 py-3">ES2025</td>
+              <td class="px-5 py-3 font-mono text-xs">ES2025</td>
               <td class="px-5 py-3">Pipelines preguiçosos direto em iteradores</td>
               <td class="px-5 py-3"><BaselineBadge status="newly" year={2025} /></td>
             </tr>
             <tr>
               <td class="px-5 py-3 font-mono text-xs text-[var(--text)]">Promise.try() / RegExp.escape()</td>
-              <td class="px-5 py-3">ES2025</td>
+              <td class="px-5 py-3 font-mono text-xs">ES2025</td>
               <td class="px-5 py-3">Unificar erros síncronos/assíncronos e escapar regex</td>
               <td class="px-5 py-3"><BaselineBadge status="newly" year={2025} /></td>
             </tr>
             <tr>
               <td class="px-5 py-3 font-mono text-xs text-[var(--text)]">Temporal API</td>
-              <td class="px-5 py-3">ES2026 / TC39</td>
+              <td class="px-5 py-3 font-mono text-xs">ES2026 / TC39</td>
               <td class="px-5 py-3">Datas, fusos horários e durações imutáveis</td>
               <td class="px-5 py-3"><BaselineBadge status="limited" label="Em adoção" /></td>
             </tr>

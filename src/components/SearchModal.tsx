@@ -18,6 +18,7 @@ export default function SearchModal() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
 
   async function ensureIndexLoaded() {
     if (items.length > 0 || loading) return;
@@ -114,7 +115,13 @@ export default function SearchModal() {
       setActiveIndex((idx) => (results.length === 0 ? 0 : (idx - 1 + results.length) % results.length));
     } else if (event.key === 'Enter' && results[activeIndex]) {
       event.preventDefault();
-      window.location.href = results[activeIndex].url;
+      const targetAnchor = listRef.current?.querySelectorAll('a')[activeIndex];
+      setOpen(false);
+      if (targetAnchor) {
+        targetAnchor.click();
+      } else {
+        window.location.href = results[activeIndex].url;
+      }
     }
   }
 
@@ -127,11 +134,11 @@ export default function SearchModal() {
       aria-modal="true"
       aria-label="Busca rápida de módulos e conceitos"
     >
-      <div class="fixed inset-0 bg-black/65 backdrop-blur-[2px]" onClick={() => setOpen(false)} />
+      <div class="fixed inset-0 bg-black/70 backdrop-blur-[2px]" onClick={() => setOpen(false)} />
 
-      {/* No animation for keyboard-initiated command palette per Emil Kowalski rules */}
+      {/* Keyboard-initiated command palette: zero animation per Emil Kowalski */}
       <div
-        class="relative w-full max-w-xl overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--surface)]"
+        class="relative w-full max-w-xl overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)]"
         style={{ boxShadow: 'var(--shadow-modal)' }}
       >
         <div class="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3">
@@ -145,23 +152,23 @@ export default function SearchModal() {
             value={query}
             onInput={(e) => setQuery((e.currentTarget as HTMLInputElement).value)}
             onKeyDown={handleInputKeyDown}
-            placeholder="Buscar conceito, método ou módulo (ex: structuredClone, fetch, closure)..."
+            placeholder="Buscar conceito, método ou módulo (ex: structuredClone, fetch)..."
             class="w-full bg-transparent text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:outline-none"
           />
-          <kbd class="hidden sm:inline-block rounded border border-[var(--border)] bg-[var(--surface-elevated)] px-1.5 py-0.5 text-[11px] text-[var(--text-subtle)]">
+          <kbd class="hidden sm:inline-block rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-subtle)]">
             Esc
           </kbd>
         </div>
 
-        <div class="max-h-[55vh] overflow-y-auto p-2">
+        <div class="max-h-[55vh] overflow-y-auto p-1.5">
           {loading ? (
-            <p class="px-3 py-6 text-center text-sm text-[var(--text-muted)]">Carregando índice...</p>
+            <p class="px-3 py-6 text-center text-xs text-[var(--text-muted)]">Carregando índice...</p>
           ) : results.length === 0 ? (
-            <p class="px-3 py-6 text-center text-sm text-[var(--text-muted)]">
-              Nenhum resultado encontrado para "{query}".
+            <p class="px-3 py-6 text-center text-xs text-[var(--text-muted)]">
+              Nada encontrado para "{query}".
             </p>
           ) : (
-            <ul role="listbox" class="space-y-0.5">
+            <ul ref={listRef} role="listbox" class="space-y-0.5">
               {results.map((item, idx) => {
                 const selected = idx === activeIndex;
                 return (
@@ -170,19 +177,19 @@ export default function SearchModal() {
                       href={item.url}
                       onMouseEnter={() => setActiveIndex(idx)}
                       onClick={() => setOpen(false)}
-                      class={`flex flex-col gap-0.5 rounded-lg px-3 py-2.5 ${
+                      class={`flex flex-col gap-0.5 rounded-xl px-3 py-2.5 ${
                         selected
-                          ? 'bg-[var(--accent-bg)] text-[var(--text)]'
+                          ? 'bg-[var(--surface-active)] text-[var(--text)] shadow-[inset_0_1px_0_var(--hairline-top)]'
                           : 'text-[var(--text-muted)] hover:bg-[var(--surface-elevated)]'
                       }`}
                     >
                       <div class="flex items-center justify-between gap-2">
                         <span class="text-sm font-medium text-[var(--text)]">
-                          {item.order > 0 ? `${item.order}. ` : ''}
+                          {item.order > 0 ? `${String(item.order).padStart(2, '0')}. ` : ''}
                           {item.title}
                         </span>
-                        <span class="text-[11px] font-medium text-[var(--accent-text)] shrink-0">
-                          {item.phase > 0 ? `Fase ${item.phase}` : 'Referência'}
+                        <span class="font-mono text-[11px] text-[var(--accent-text)] shrink-0">
+                          {item.phase > 0 ? `Fase ${item.phase}` : 'Cheatsheet'}
                         </span>
                       </div>
                       <span class="text-xs text-[var(--text-muted)] line-clamp-1">{item.description}</span>
@@ -194,9 +201,9 @@ export default function SearchModal() {
           )}
         </div>
 
-        <div class="flex items-center justify-between border-t border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2 text-[11px] text-[var(--text-subtle)]">
-          <span>↑↓ navegar • Enter abrir</span>
-          <span>Ctrl+K / Cmd+K</span>
+        <div class="flex items-center justify-between border-t border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2 font-mono text-[11px] text-[var(--text-subtle)]">
+          <span>↑↓ navegar · Enter abrir</span>
+          <span>Ctrl+K</span>
         </div>
       </div>
     </div>

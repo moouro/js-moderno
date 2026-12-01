@@ -1,0 +1,139 @@
+---
+import type { LessonSummary } from '../lib/curriculum';
+
+export interface HeadingItem {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+export interface Props {
+  headings: HeadingItem[];
+  order: number;
+  totalLessons: number;
+  phase: number;
+  phaseTitle: string;
+  estimatedMinutes: number;
+  next: LessonSummary | null;
+}
+
+const { headings, order, totalLessons, phase, phaseTitle, estimatedMinutes, next } = Astro.props;
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const paddedOrder = String(order).padStart(2, '0');
+const paddedTotal = String(totalLessons).padStart(2, '0');
+---
+
+<aside class="hidden xl:block w-56 shrink-0">
+  <div class="sticky top-20 space-y-6 text-xs">
+    <div class="space-y-2.5">
+      <div class="font-medium text-[var(--text-subtle)]">Parte da trilha</div>
+      <div class="flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-[inset_0_1px_0_var(--hairline-top)]">
+        <span class="inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-[var(--accent-border)] bg-[var(--accent-bg)] px-2 font-mono text-[11px] font-semibold text-[var(--accent-text)] tabular-nums">
+          {paddedOrder}/{paddedTotal}
+        </span>
+        <div class="min-w-0">
+          <div class="font-medium text-[var(--text)] leading-snug">{phaseTitle}</div>
+          <div class="text-[11px] text-[var(--text-subtle)]">Fase {phase} · {estimatedMinutes} min</div>
+        </div>
+      </div>
+    </div>
+
+    {tocHeadings.length > 0 && (
+      <nav aria-label="Nesta lição" class="space-y-2 border-t border-[var(--border)] pt-5">
+        <div class="font-medium text-[var(--text-subtle)]">Nesta lição</div>
+        <ul id="right-rail-toc" class="space-y-1">
+          {tocHeadings.map((item) => (
+            <li>
+              <a
+                href={`#${item.slug}`}
+                data-toc-link={item.slug}
+                class={`block rounded-md py-1 leading-snug transition-colors duration-150 ${
+                  item.depth === 3 ? 'pl-3 text-[11.5px]' : 'text-[12px]'
+                } text-[var(--text-muted)] hover:text-[var(--text)]`}
+              >
+                {item.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    <div class="space-y-2 border-t border-[var(--border)] pt-5">
+      <div class="font-medium text-[var(--text-subtle)]">Atalhos</div>
+      <div class="space-y-1.5">
+        {next && (
+          <a
+            href={`/licoes/${next.slug}`}
+            class="btn-press block rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2.5 hover:border-[var(--border-strong)]"
+          >
+            <div class="text-[11px] text-[var(--accent-text)] font-medium">A seguir</div>
+            <div class="mt-0.5 text-[12px] font-medium text-[var(--text)] leading-snug">
+              {next.order}. {next.title}
+            </div>
+          </a>
+        )}
+        <a
+          href="/cheatsheet"
+          class="btn-press block rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2.5 hover:border-[var(--border-strong)]"
+        >
+          <div class="text-[12px] font-medium text-[var(--text)]">Cheatsheet</div>
+          <div class="mt-0.5 text-[11px] text-[var(--text-subtle)]">Consulta rápida ES2023–2026</div>
+        </a>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<script is:inline>
+  (function () {
+    function setupTocObserver() {
+      if (window.__jsTocObserver) {
+        window.__jsTocObserver.disconnect();
+      }
+      var links = Array.from(document.querySelectorAll('[data-toc-link]'));
+      if (links.length === 0) return;
+
+      var targets = links
+        .map(function (link) {
+          var id = link.getAttribute('data-toc-link');
+          return id ? document.getElementById(id) : null;
+        })
+        .filter(Boolean);
+
+      if (targets.length === 0) return;
+
+      function setActive(activeId) {
+        links.forEach(function (link) {
+          var isMatch = link.getAttribute('data-toc-link') === activeId;
+          link.style.color = isMatch ? 'var(--accent-text)' : '';
+          link.style.fontWeight = isMatch ? '500' : '';
+        });
+      }
+
+      setActive(targets[0].id);
+
+      window.__jsTocObserver = new IntersectionObserver(
+        function (entries) {
+          for (var i = 0; i < entries.length; i++) {
+            if (entries[i].isIntersecting) {
+              setActive(entries[i].target.id);
+              break;
+            }
+          }
+        },
+        { rootMargin: '-80px 0px -65% 0px', threshold: 0 }
+      );
+
+      targets.forEach(function (el) {
+        window.__jsTocObserver.observe(el);
+      });
+    }
+
+    if (!window.__jsTocPageLoadBound) {
+      window.__jsTocPageLoadBound = true;
+      document.addEventListener('astro:page-load', setupTocObserver);
+    }
+    setupTocObserver();
+  })();
+</script>

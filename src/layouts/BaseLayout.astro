@@ -1,4 +1,7 @@
 ---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import ThemeToggle from '../components/ThemeToggle';
 import SearchModal from '../components/SearchModal';
@@ -11,7 +14,7 @@ export interface Props {
 
 const {
   title,
-  description = 'Guia progressivo e prático de JavaScript moderno em Português (pt-BR), do zero ao domínio no navegador.',
+  description = 'Guia prático de JavaScript moderno em Português (pt-BR), dos fundamentos às Web APIs no navegador.',
   showSidebarToggle = false,
 } = Astro.props;
 
@@ -26,31 +29,39 @@ const fullTitle = title.includes('JS Moderno') ? title : `${title} — JS Modern
     <meta name="color-scheme" content="dark" />
     <script is:inline>
       (function () {
-        try {
-          var saved = localStorage.getItem('js-moderno-theme');
-          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
-          var meta = document.querySelector('meta[name="color-scheme"]');
-          if (meta) meta.setAttribute('content', theme);
-          document.documentElement.dataset.theme = theme;
-        } catch (e) {
-          document.documentElement.dataset.theme = 'dark';
+        function syncTheme() {
+          try {
+            var saved = localStorage.getItem('js-moderno-theme');
+            var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+            var meta = document.querySelector('meta[name="color-scheme"]');
+            if (meta) meta.setAttribute('content', theme);
+            document.documentElement.dataset.theme = theme;
+          } catch (e) {
+            document.documentElement.dataset.theme = 'dark';
+          }
+        }
+        syncTheme();
+        if (!window.__jsThemeListenerBound) {
+          window.__jsThemeListenerBound = true;
+          document.addEventListener('astro:after-swap', syncTheme);
         }
       })();
     </script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <ClientRouter />
   </head>
   <body class="min-h-dvh flex flex-col">
-    <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md">
-      <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+    <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md">
+      <div class="mx-auto flex h-14 max-w-[82rem] items-center justify-between gap-3 px-4 sm:px-6">
         <div class="flex items-center gap-2.5 min-w-0">
           {showSidebarToggle && (
             <button
               type="button"
               id="mobile-nav-trigger"
               aria-label="Abrir trilha de módulos"
-              class="btn-press inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] lg:hidden cursor-pointer"
+              class="btn-press inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] lg:hidden cursor-pointer"
             >
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                 <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -59,38 +70,45 @@ const fullTitle = title.includes('JS Moderno') ? title : `${title} — JS Modern
           )}
 
           <a href="/" class="flex items-center gap-2.5 font-semibold tracking-tight text-[var(--text)]">
-            <span class="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[var(--js-yellow)] text-xs font-extrabold text-[var(--js-yellow-ink)] tracking-tighter">
+            <span class="inline-flex h-6 w-6 items-center justify-center rounded-[5px] bg-[var(--js-yellow)] text-[11px] font-extrabold text-[var(--js-yellow-ink)] tracking-tighter">
               JS
             </span>
-            <span class="text-sm sm:text-base">JS Moderno</span>
+            <span class="text-sm tracking-[-0.015em]">JS Moderno</span>
           </a>
         </div>
 
         <div class="flex items-center gap-2">
           <a
             href="/cheatsheet"
-            class="btn-press rounded-lg border border-transparent px-2.5 py-1.5 text-xs sm:text-sm font-medium text-[var(--text-muted)] hover:border-[var(--border)] hover:bg-[var(--surface)] hover:text-[var(--text)]"
+            class="btn-press rounded-full px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text)]"
           >
             Cheatsheet
           </a>
+
+          <ThemeToggle client:load />
 
           <button
             type="button"
             id="search-trigger"
             aria-label="Buscar módulos e conceitos"
-            class="btn-press inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 sm:px-3 text-xs text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] cursor-pointer"
+            class="btn-press inline-flex h-8 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] cursor-pointer"
           >
             <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <circle cx="11" cy="11" r="8" />
               <path stroke-linecap="round" d="m21 21-4.3-4.3" />
             </svg>
             <span class="hidden sm:inline">Buscar</span>
-            <kbd class="hidden sm:inline-block rounded border border-[var(--border)] bg-[var(--surface-elevated)] px-1.5 py-0.5 text-[10px] text-[var(--text-subtle)]">
-              Ctrl+K
+            <kbd class="hidden sm:inline-block font-mono text-[10px] text-[var(--text-subtle)]">
+              Ctrl K
             </kbd>
           </button>
 
-          <ThemeToggle client:load />
+          <a
+            href="/licoes/como-js-roda-no-navegador"
+            class="hidden sm:inline-flex btn-press h-8 items-center rounded-full bg-[var(--js-yellow)] px-3.5 text-xs font-semibold text-[var(--js-yellow-ink)] hover:bg-[var(--js-yellow-hover)]"
+          >
+            Começar
+          </a>
         </div>
       </div>
     </header>
@@ -100,28 +118,30 @@ const fullTitle = title.includes('JS Moderno') ? title : `${title} — JS Modern
     </div>
 
     <footer class="border-t border-[var(--border)] py-6 mt-16">
-      <div class="mx-auto flex max-w-6xl flex-col sm:flex-row items-start sm:items-center justify-between gap-2 px-4 sm:px-6 text-xs text-[var(--text-subtle)]">
-        <span>JS Moderno — Guia Prático de JavaScript (ES2023–ES2026 & Web Platform Baseline)</span>
-        <a href="/cheatsheet" class="hover:text-[var(--text)] transition-colors">Referência rápida (/cheatsheet)</a>
+      <div class="mx-auto flex max-w-[82rem] flex-col sm:flex-row items-start sm:items-center justify-between gap-2 px-4 sm:px-6 text-xs text-[var(--text-subtle)]">
+        <span>JS Moderno · ES2023–ES2026 & Web Platform Baseline</span>
+        <div class="flex items-center gap-4">
+          <a href="/" class="hover:text-[var(--text)] transition-colors">Trilha</a>
+          <a href="/cheatsheet" class="hover:text-[var(--text)] transition-colors">Cheatsheet</a>
+        </div>
       </div>
     </footer>
 
-    <SearchModal client:idle />
+    <SearchModal transition:persist client:idle />
 
     <script is:inline>
       (function () {
-        var searchBtn = document.getElementById('search-trigger');
-        if (searchBtn) {
-          searchBtn.addEventListener('click', function () {
+        if (window.__jsModernoEventsBound) return;
+        window.__jsModernoEventsBound = true;
+        document.addEventListener('click', function (event) {
+          var target = event.target;
+          if (!(target instanceof Element)) return;
+          if (target.closest('#search-trigger')) {
             window.dispatchEvent(new CustomEvent('js-open-search'));
-          });
-        }
-        var navBtn = document.getElementById('mobile-nav-trigger');
-        if (navBtn) {
-          navBtn.addEventListener('click', function () {
+          } else if (target.closest('#mobile-nav-trigger')) {
             window.dispatchEvent(new CustomEvent('js-toggle-mobile-nav'));
-          });
-        }
+          }
+        });
       })();
     </script>
   </body>

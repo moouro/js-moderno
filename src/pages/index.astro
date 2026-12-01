@@ -8,46 +8,48 @@ const phases = groupLessonsByPhase(lessons);
 ---
 
 <BaseLayout title="JS Moderno — Guia Prático de JavaScript">
-  <main class="mx-auto max-w-4xl px-4 sm:px-6 py-10 sm:py-14 space-y-10">
-    <section class="space-y-4">
-      <div class="inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-bg)] px-3 py-1 text-xs font-medium text-[var(--accent-text)]">
+  <main class="mx-auto max-w-4xl px-4 sm:px-6 py-12 sm:py-16 space-y-12">
+    <section class="stagger-enter stagger-1 space-y-4">
+      <div class="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-[11px] text-[var(--text-muted)]">
         <span class="h-1.5 w-1.5 rounded-full bg-[var(--js-yellow)]" aria-hidden="true"></span>
-        <span>ES2023–ES2026 & Web Platform Baseline</span>
+        <span>ES2023–ES2026 · Web Platform Baseline</span>
       </div>
 
-      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text)] leading-tight">
-        JavaScript moderno, passo a passo no navegador.
+      <h1 class="text-3xl sm:text-[2.5rem] font-semibold tracking-[-0.035em] text-[var(--text)] leading-[1.15]">
+        JavaScript moderno, testado direto na página.
       </h1>
 
-      <p class="max-w-2xl text-base sm:text-lg text-[var(--text-muted)] leading-relaxed">
-        Trilha progressiva em 7 fases e {lessons.length} módulos: dos fundamentos da linguagem até DOM, assincronicidade, Fetch API, módulos e Web APIs atuais. Cada lição traz código executável direto na página e comparativos com padrões legados.
+      <p class="max-w-2xl text-[15px] sm:text-base text-[var(--text-muted)] leading-relaxed">
+        São 7 fases e {lessons.length} módulos dos fundamentos até DOM, Fetch API, módulos e Web APIs. Cada lição traz código editável em sandbox isolado e o comparativo direto do padrão antigo contra o atual.
       </p>
     </section>
 
     <HomeProgressBar client:load lessons={lessons} />
 
-    <section class="space-y-4">
-      <div class="flex items-center justify-between gap-4">
-        <h2 class="text-lg font-semibold tracking-tight text-[var(--text)]">Trilha completa</h2>
+    <section class="stagger-enter stagger-3 space-y-6">
+      <div class="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-3">
+        <h2 class="text-sm font-medium text-[var(--text)]">Trilha de estudo</h2>
         <a
           href="/cheatsheet"
-          class="text-xs font-medium text-[var(--accent-text)] hover:underline underline-offset-4"
+          class="font-mono text-xs text-[var(--text-muted)] hover:text-[var(--accent-text)] transition-colors"
         >
-          Ver Cheatsheet →
+          /cheatsheet →
         </a>
       </div>
 
-      <div class="grid grid-cols-1 gap-3">
+      <div class="divide-y divide-[var(--border)]">
         {phases.map((group) => (
-          <article class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
-            <header class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div class="flex items-center gap-2.5">
-                <span class="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[var(--accent-bg)] text-xs font-bold text-[var(--accent-text)]">
-                  {group.phase}
+          <article class="py-6 first:pt-2">
+            <header class="flex flex-wrap items-baseline justify-between gap-2 mb-3.5">
+              <div class="flex items-baseline gap-2.5">
+                <span class="font-mono text-xs font-medium text-[var(--accent-text)]">
+                  0{group.phase}
                 </span>
-                <h3 class="text-base font-semibold text-[var(--text)]">{group.title}</h3>
+                <h3 class="text-base font-semibold tracking-[-0.015em] text-[var(--text)]">
+                  {group.title}
+                </h3>
               </div>
-              <span class="text-xs text-[var(--text-subtle)] tabular-nums">
+              <span class="font-mono text-[11px] text-[var(--text-subtle)] tabular-nums">
                 {group.lessons.length} módulos
               </span>
             </header>
@@ -57,12 +59,12 @@ const phases = groupLessonsByPhase(lessons);
                 <li>
                   <a
                     href={`/licoes/${lesson.slug}`}
-                    class="flex items-baseline gap-2 rounded-lg px-2.5 py-1.5 text-sm text-[var(--text-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text)] transition-colors"
+                    class="group flex items-baseline gap-2.5 rounded-lg px-2.5 py-2 text-sm text-[var(--text-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text)] transition-colors duration-150"
                   >
-                    <span class="text-xs font-mono text-[var(--text-subtle)] tabular-nums w-5 shrink-0">
+                    <span class="font-mono text-[11px] text-[var(--text-subtle)] group-hover:text-[var(--accent-text)] tabular-nums w-5 shrink-0 transition-colors">
                       {String(lesson.order).padStart(2, '0')}
                     </span>
-                    <span class="truncate">{lesson.title}</span>
+                    <span>{lesson.title}</span>
                   </a>
                 </li>
               ))}

@@ -15,7 +15,7 @@ baseline:
 
 A **Fetch API** substitui completamente o antigo `XMLHttpRequest` com uma interface baseada em Promises e integrada a `Request`, `Response`, `Headers` e `AbortSignal`.
 
-## Regra fundamental: `fetch()` não rejeita em HTTP 404 ou 500
+## Regra básica: `fetch()` não rejeita em HTTP 404 ou 500
 
 A Promise retornada por `fetch()` só rejeita em falhas de rede ou cancelamento. Respostas com status `404` ou `500` resolvem normalmente — por isso, **sempre** verifique `response.ok` antes de chamar `response.json()`.
 
